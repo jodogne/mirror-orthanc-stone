@@ -38,8 +38,8 @@ namespace OrthancStone
   class DicomVolumeImage : public boost::noncopyable
   {
   public:
-    ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, GeometryReadyMessage);
-    ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, ContentUpdatedMessage);
+    ORTHANC_STONE_DEFINE_EMPTY_MESSAGE(__FILE__, __LINE__, GeometryReadyMessage);
+    ORTHANC_STONE_DEFINE_EMPTY_MESSAGE(__FILE__, __LINE__, ContentUpdatedMessage);
 
   private:
     uint64_t                                revision_;

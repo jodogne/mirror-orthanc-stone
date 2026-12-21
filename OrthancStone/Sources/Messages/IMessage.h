@@ -144,19 +144,7 @@ namespace OrthancStone
   }
 
 
-#define ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(FILE, LINE, NAME, ORIGIN)   \
-  class NAME : public ::OrthancStone::OriginMessage<ORIGIN>             \
-  {                                                                     \
-    ORTHANC_STONE_MESSAGE(FILE, LINE);                                  \
-                                                                        \
-    explicit NAME(const ORIGIN& origin) :                               \
-      OriginMessage(origin)                                             \
-    {                                                                   \
-    }                                                                   \
-  };
-
-
-#define ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(FILE, LINE, NAME)        \
+#define ORTHANC_STONE_DEFINE_EMPTY_MESSAGE(FILE, LINE, NAME)            \
   class NAME : public ::OrthancStone::IMessage                          \
   {                                                                     \
     ORTHANC_STONE_MESSAGE(FILE, LINE);                                  \

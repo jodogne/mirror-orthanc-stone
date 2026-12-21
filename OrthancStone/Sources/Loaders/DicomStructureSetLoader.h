@@ -31,8 +31,8 @@
 
 namespace OrthancStone
 {
-  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, DicomStructureSetReady);
-  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, DicomStructureSetUpdated);
+  ORTHANC_STONE_DEFINE_EMPTY_MESSAGE(__FILE__, __LINE__, DicomStructureSetReady);
+  ORTHANC_STONE_DEFINE_EMPTY_MESSAGE(__FILE__, __LINE__, DicomStructureSetUpdated);
 
   class DicomStructureSetLoader :
     public LoaderStateMachine,

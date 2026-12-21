@@ -30,9 +30,9 @@
 
 namespace OrthancStone
 {
-  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationAddedMessage);
-  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationRemovedMessage);
-  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationChangedMessage);
+  ORTHANC_STONE_DEFINE_EMPTY_MESSAGE(__FILE__, __LINE__, AnnotationAddedMessage);
+  ORTHANC_STONE_DEFINE_EMPTY_MESSAGE(__FILE__, __LINE__, AnnotationRemovedMessage);
+  ORTHANC_STONE_DEFINE_EMPTY_MESSAGE(__FILE__, __LINE__, AnnotationChangedMessage);
 
   class TextAnnotationRequiredMessage : public IMessage
   {

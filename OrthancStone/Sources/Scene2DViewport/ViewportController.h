@@ -77,9 +77,7 @@ namespace OrthancStone
     public boost::enable_shared_from_this<ViewportController>
   {
   public:
-    ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(__FILE__, __LINE__, \
-                                        SceneTransformChanged, \
-                                        ViewportController);  // TODO Refactoring - Remove this
+    ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, SceneTransformChanged);  // TODO Refactoring - Remove this
 
     explicit ViewportController(IViewport* viewport);
 

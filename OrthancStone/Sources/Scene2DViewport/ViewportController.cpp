@@ -131,7 +131,7 @@ namespace OrthancStone
   {
     scene_->SetSceneToCanvasTransform(transform);
 
-    BroadcastMessage(SceneTransformChanged(*this));
+    BroadcastMessage(SceneTransformChanged());
   }
 
 
@@ -297,7 +297,7 @@ namespace OrthancStone
       lock->Invalidate();
     }
 
-    BroadcastMessage(SceneTransformChanged(*this));
+    BroadcastMessage(SceneTransformChanged());
   }
 
 

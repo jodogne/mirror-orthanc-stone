@@ -28,15 +28,15 @@ const WasmModuleWrapper = function() {
 
 WasmModuleWrapper.prototype.Setup = function(Module) {
   this._SetArgument = Module.cwrap('SetArgument', null, [ 'string', 'string' ]);
-  this._Initialize = Module.cwrap('Initialize', null, [ 'string' ]);
+  this._Run = Module.cwrap('Run', null, [ ]);
 };
 
 WasmModuleWrapper.prototype.SetArgument = function(key, value) {
   this._SetArgument(key, value);
 };
 
-WasmModuleWrapper.prototype.Initialize = function(canvasId) {
-  this._Initialize(canvasId);
+WasmModuleWrapper.prototype.Run = function() {
+  this._Run();
 };
 
 var wasmModuleWrapper = new WasmModuleWrapper();
@@ -62,7 +62,7 @@ $(document).ready(function() {
         }
       }
     }
-    wasmModuleWrapper.Initialize();
+    wasmModuleWrapper.Run();
   });
 
   window.addEventListener('StoneException', function() {

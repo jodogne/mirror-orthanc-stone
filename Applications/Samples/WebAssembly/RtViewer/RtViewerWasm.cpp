@@ -19,23 +19,16 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  **/
 
-#include "../../Common/RtViewerApp.h"
-#include "../../Common/RtViewerView.h"
 
-// Stone of Orthanc includes
-#include "../../../../OrthancStone/Sources/Platforms/WebAssembly/WebGLViewport.h"
-#include "../../../../OrthancStone/Sources/StoneApplication.h"
 #include "../../../../OrthancStone/Sources/StoneException.h"
 #include "../../../../OrthancStone/Sources/StoneInitialization.h"
+#include "../../Common/RtViewerCore.h"
+#include "../WebAssemblyStoneApplication.h"
 
+#include <Compatibility.h>  // For std::unique_ptr<>
 #include <Toolbox.h>
 
-#include <boost/program_options.hpp>
-#include <boost/shared_ptr.hpp>
-// #include <boost/pointer_cast.hpp> this include might be necessary in more recent boost versions
-
 #include <emscripten.h>
-#include <emscripten/html5.h>
 
 
 #define DISPATCH_JAVASCRIPT_EVENT(name)                         \
@@ -67,121 +60,23 @@
     DISPATCH_JAVASCRIPT_EVENT("StoneException");        \
   }
 
-namespace OrthancStone
-{
-  //   typedef EM_BOOL (*OnMouseWheelFunc)(int eventType, const EmscriptenWheelEvent* wheelEvent, void* userData);
 
-  EM_BOOL RtViewerView_Scroll(int eventType, 
-                              const EmscriptenWheelEvent* wheelEvent, 
-                              void* userData)
-  {
-    RtViewerView* that = reinterpret_cast<RtViewerView*>(userData);
+static boost::shared_ptr<OrthancStone::WebAssemblyStoneApplication> application_;
+static std::string                                                  ctSeries_;
+static std::string                                                  doseInstance_;
+static std::string                                                  rtStructInstance_;
 
-    int delta = 0;
-    if (wheelEvent->deltaY < 0)
-    {
-      delta = -1;
-    }
-    else if (wheelEvent->deltaY > 0)
-    {
-      delta = 1;
-    }
-
-    if (wheelEvent->mouse.ctrlKey)
-    {
-      delta *= 10;
-    }
-
-    that->Scroll(delta);
-
-    return 1;
-  }
-  
-  IViewport* RtViewerView::CreateViewport(const std::string& canvasId)
-  {
-    std::unique_ptr<IViewport> viewport(WebGLViewport::Create(canvasId, true, true));
-
-    void* userData = reinterpret_cast<void*>(this);
-
-    // manually add the mouse wheel handler
-
-    std::string selector = "#" + canvasId;
-
-    emscripten_set_wheel_callback_on_thread(
-      selector.c_str(),
-      userData,
-      false,
-      &RtViewerView_Scroll,
-      EM_CALLBACK_THREAD_CONTEXT_CALLING_THREAD);
-
-    return viewport.release();
-  }
-
-  void RtViewerView::CleanupViewportEvents()
-  {
-    void* userData = reinterpret_cast<void*>(this);
-    std::string selector = "#" + canvasId_;
-    emscripten_set_wheel_callback_on_thread(
-      selector.c_str(),
-      userData,
-      false,
-      NULL,
-      EM_CALLBACK_THREAD_CONTEXT_CALLING_THREAD);
-  }
-
-  void RtViewerView::TakeScreenshot(const std::string& target,
-                                   unsigned int canvasWidth,
-                                   unsigned int canvasHeight)
-  {
-    throw Orthanc::OrthancException(Orthanc::ErrorCode_NotImplemented);
-  }
-
-
-  void RtViewerApp::RunWasm()
-  {
-    StoneApplication::Configuration configuration;
-
-    if (HasArgument("orthanc"))
-    {
-      configuration.SetLocalOrthancRoot(GetArgument("orthanc"));
-    }
-    else
-    {
-      configuration.SetLocalOrthancRoot("..");
-    }
-
-    configuration.SetDicomCacheSize(128 * 1024 * 1024);  // 128MB
-
-    OrthancStone::StoneApplication::Initialize(configuration);
-
-    CreateLoaders();
-    
-    CreateView("RtViewer_Axial", VolumeProjection_Axial);
-    CreateView("RtViewer_Coronal", VolumeProjection_Coronal);
-    CreateView("RtViewer_Sagittal", VolumeProjection_Sagittal);
-
-    for (size_t i = 0; i < views_.size(); ++i)
-    {
-      views_[i]->PrepareViewport();
-    }
-
-    StartLoaders();
-  }
-}
 
 extern "C"
 {
-  boost::shared_ptr<OrthancStone::RtViewerApp> g_app;
-
   int main(int argc, char const *argv[]) 
   {
     try
     {
       OrthancStone::StoneInitialize();
 
-      //Orthanc::Logging::EnableTraceLevel(true);
       Orthanc::Logging::EnableInfoLevel(true);
-
+      //Orthanc::Logging::EnableTraceLevel(true);
       LOG(WARNING) << "Initializing native Stone";
 
       LOG(WARNING) << "Compiled with Emscripten " << __EMSCRIPTEN_major__
@@ -191,31 +86,72 @@ extern "C"
       LOG(INFO) << "Endianness: " << Orthanc::EnumerationToString(Orthanc::Toolbox::DetectEndianness());
 
       OrthancStone::StoneApplication::Configuration configuration;
-      OrthancStone::StoneApplication::Initialize(configuration);
+      configuration.SetLocalOrthancRoot("..");
+      configuration.SetDicomCacheSize(128 * 1024 * 1024);  // 128MB
 
-      g_app = OrthancStone::RtViewerApp::Create(OrthancStone::StoneApplication::GetInstance());
+      boost::shared_ptr<OrthancStone::IApplicationCore> core(new OrthancStone::RtViewerCore);
+
+      application_.reset(new OrthancStone::WebAssemblyStoneApplication(configuration, core));
+
+      // Check out "index.html" for the name of the canvas
+      application_->AddCanvas("RtViewer_Axial", true);
+      application_->AddCanvas("RtViewer_Coronal", true);
+      application_->AddCanvas("RtViewer_Sagittal", true);
 
       DISPATCH_JAVASCRIPT_EVENT("WasmModuleInitialized");
     }
     EXTERN_CATCH_EXCEPTIONS;
+
+    return 0;
   }
 
+
   EMSCRIPTEN_KEEPALIVE
-  void Initialize(const char* canvasId)
+  void SetArgument(const char* key,
+                   const char* value)
   {
     try
     {
-      g_app->RunWasm();
+      std::string s(key);
+
+      // Check out "mprViewerUrl" in "../../RtViewerPlugin/OrthancExplorer.js" for the argument keys
+      if (s == "ctseries")
+      {
+        ctSeries_ = value;
+      }
+      else if (s == "rtdose")
+      {
+        doseInstance_ = value;
+      }
+      else if (s == "rtstruct")
+      {
+        rtStructInstance_ = value;
+      }
+      else
+      {
+        LOG(WARNING) << "Ignoring unknown argument: " << s;
+      }
     }
     EXTERN_CATCH_EXCEPTIONS;
   }
 
-  EMSCRIPTEN_KEEPALIVE
-  void SetArgument(const char* key, const char* value)
-  {
-    // This is called for each GET argument (cf. "app.js")
-    LOG(INFO) << "Received GET argument: [" << key << "] = [" << value << "]";
-    g_app->SetArgument(key, value);
-  }
 
+  EMSCRIPTEN_KEEPALIVE
+  void Run()
+  {
+    try
+    {
+      if (ctSeries_.empty())
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls,
+                                        "CT series was not provided using the \"?ctseries=...\" argument");
+      }
+
+      application_->Run();
+
+      dynamic_cast<OrthancStone::RtViewerCore&>(*application_->GetCore()).
+        LoadFromOrthanc(ctSeries_, doseInstance_, rtStructInstance_);
+    }
+    EXTERN_CATCH_EXCEPTIONS;
+  }
 }

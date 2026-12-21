@@ -103,9 +103,9 @@ endif()
 project(RtViewerWasm)
 
 add_executable(RtViewerWasm
+  ../Common/RtViewerCore.cpp
   RtViewer/RtViewerWasm.cpp
-  ../Common/RtViewerApp.cpp
-  ../Common/RtViewerView.cpp
+  WebAssemblyStoneApplication.cpp
   )
 
 if (COMMAND DefineSourceBasenameForTarget)

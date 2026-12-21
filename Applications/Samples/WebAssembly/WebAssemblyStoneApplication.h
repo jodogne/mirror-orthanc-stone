@@ -32,19 +32,22 @@ namespace OrthancStone
   private:
     class Controller;
 
-    boost::shared_ptr<IApplicationCore>     core_;
-    boost::shared_ptr<ViewportController>   controller_;
+    bool                                                  started_;
+    boost::shared_ptr<IApplicationCore>                   core_;
+    std::vector< boost::shared_ptr<ViewportController> >  controllers_;
 
   public:
     WebAssemblyStoneApplication(const Configuration& configuration,
                                 const boost::shared_ptr<IApplicationCore>& core);
 
-    void Setup(const std::string& canvasId,
-               bool useOpenGL);
+    void AddCanvas(const std::string& canvasId,
+                   bool useOpenGL);
 
     const boost::shared_ptr<IApplicationCore>& GetCore() const
     {
       return core_;
     }
+
+    void Run();
   };
 }

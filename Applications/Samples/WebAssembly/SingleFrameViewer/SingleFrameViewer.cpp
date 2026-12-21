@@ -122,7 +122,8 @@ extern "C"
   {
     try
     {
-      application_->Setup(canvasId, true);
+      application_->AddCanvas(canvasId, true);
+      application_->Run();
     }
     EXTERN_CATCH_EXCEPTIONS;
   }

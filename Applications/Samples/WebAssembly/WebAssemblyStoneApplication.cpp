@@ -98,7 +98,8 @@ namespace OrthancStone
   WebAssemblyStoneApplication::WebAssemblyStoneApplication(const Configuration& configuration,
                                                            const boost::shared_ptr<IApplicationCore>& core) :
     StoneApplication(configuration),
-    core_(core)
+    core_(core),
+    started_(false)
   {
     if (!core)
     {
@@ -109,41 +110,47 @@ namespace OrthancStone
   }
 
 
-  void WebAssemblyStoneApplication::Setup(const std::string& canvasId,
-                                          bool useOpenGL)
+  void WebAssemblyStoneApplication::AddCanvas(const std::string& canvasId,
+                                              bool useOpenGL)
   {
-    if (controller_)
+    std::unique_ptr<IViewport> viewport;
+
+    if (useOpenGL)
+    {
+      viewport.reset(OrthancStone::WebGLViewport::Create(canvasId, true /* focusable */, true));
+    }
+    else
+    {
+      viewport.reset(OrthancStone::WebAssemblyCairoViewport::Create(canvasId, true /* focusable */, true));
+    }
+
+    std::string font;
+    Orthanc::EmbeddedResources::GetFileResource(font, Orthanc::EmbeddedResources::UBUNTU_FONT);
+
+    {
+      std::unique_ptr<IViewport::ILock> viewportLock(viewport->Lock());
+      viewportLock->GetCompositor().SetFont(0, font, 16, Orthanc::Encoding_Latin1);
+    }
+
+    boost::shared_ptr<ViewportController> controller(new ViewportController(viewport.release()));
+
+    dynamic_cast<WebAssemblyViewport&>(controller->GetViewport()).AcquireController(
+      new Controller(GetContext(), core_, controller));
+
+    controllers_.push_back(controller);
+  }
+
+
+  void WebAssemblyStoneApplication::Run()
+  {
+    if (started_)
     {
       throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
     }
     else
     {
-      std::unique_ptr<IViewport> viewport;
-
-      if (useOpenGL)
-      {
-        viewport.reset(OrthancStone::WebGLViewport::Create(canvasId, true /* focusable */, true));
-      }
-      else
-      {
-        viewport.reset(OrthancStone::WebAssemblyCairoViewport::Create(canvasId, true /* focusable */, true));
-      }
-
-      std::string font;
-      Orthanc::EmbeddedResources::GetFileResource(font, Orthanc::EmbeddedResources::UBUNTU_FONT);
-
-      {
-        std::unique_ptr<IViewport::ILock> viewportLock(viewport->Lock());
-        viewportLock->GetCompositor().SetFont(0, font, 16, Orthanc::Encoding_Latin1);
-      }
-
-      controller_.reset(new ViewportController(viewport.release()));
-      dynamic_cast<WebAssemblyViewport&>(controller_->GetViewport()).AcquireController(
-        new Controller(GetContext(), core_, controller_));
-
-      std::vector< boost::shared_ptr<ViewportController> > controllers;
-      controllers.push_back(controller_);
-      core_->CreateComponents(GetContext(), controllers);
+      core_->CreateComponents(GetContext(), controllers_);
+      started_ = true;
     }
   }
 }

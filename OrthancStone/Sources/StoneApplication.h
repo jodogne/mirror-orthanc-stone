@@ -173,11 +173,11 @@ namespace OrthancStone
     {
     }
 
-    void Start();
-
     const boost::shared_ptr<Context>& GetContext();
 
-    void Stop();
+    void Start();  // TODO Refactoring - Rename as Initialize() ?
+
+    void Stop();  // TODO Refactoring - Rename as Finalize() ?
 
     static void Initialize(const Configuration& configuration);  // TODO Refactoring - Remove this
 

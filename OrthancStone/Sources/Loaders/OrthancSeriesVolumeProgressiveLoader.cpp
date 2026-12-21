@@ -411,7 +411,7 @@ namespace OrthancStone
 
     slicesQuality_.resize(slicesCount, 0);
 
-    Dispatch(*this, DicomVolumeImage::GeometryReadyMessage(*volume_));
+    Dispatch(*this, DicomVolumeImage::GeometryReadyMessage());
 
 #if STONE_TIME_BLOCKING_OPS
       boost::posix_time::ptime timerEnd = boost::posix_time::microsec_clock::universal_time();
@@ -450,7 +450,7 @@ namespace OrthancStone
       seriesGeometry_.IncrementSliceRevision(sliceIndex);
       slicesQuality_[sliceIndex] = quality;
 
-      Dispatch(*this, DicomVolumeImage::ContentUpdatedMessage(*volume_));
+      Dispatch(*this, DicomVolumeImage::ContentUpdatedMessage());
     }
     LOG(TRACE) << "SetSliceContent sliceIndex = " << sliceIndex << " -- will "
       << " now call ScheduleNextSliceDownload()";

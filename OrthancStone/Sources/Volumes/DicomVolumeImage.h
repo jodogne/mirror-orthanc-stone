@@ -38,9 +38,8 @@ namespace OrthancStone
   class DicomVolumeImage : public boost::noncopyable
   {
   public:
-    // TODO - Are these messages still useful?
-    ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(__FILE__, __LINE__, GeometryReadyMessage, DicomVolumeImage);
-    ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(__FILE__, __LINE__, ContentUpdatedMessage, DicomVolumeImage);
+    ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, GeometryReadyMessage);
+    ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, ContentUpdatedMessage);
 
   private:
     uint64_t                                revision_;

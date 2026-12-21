@@ -247,9 +247,9 @@ namespace OrthancStone
 
     ScheduleFrameDownloads();
 
-    BroadcastMessage(DicomVolumeImage::GeometryReadyMessage(*volume_));
+    BroadcastMessage(DicomVolumeImage::GeometryReadyMessage());
 
-    Dispatch(*this, DicomVolumeImage::GeometryReadyMessage(*volume_));
+    Dispatch(*this, DicomVolumeImage::GeometryReadyMessage());
   }
 
 
@@ -551,9 +551,9 @@ namespace OrthancStone
     volume_->IncrementRevision();
 
     pixelDataLoaded_ = true;
-    BroadcastMessage(DicomVolumeImage::ContentUpdatedMessage(*volume_));
+    BroadcastMessage(DicomVolumeImage::ContentUpdatedMessage());
 
-    Dispatch(*this, DicomVolumeImage::ContentUpdatedMessage(*volume_));
+    Dispatch(*this, DicomVolumeImage::ContentUpdatedMessage());
   }
   
   bool OrthancMultiframeVolumeLoader::HasGeometry() const

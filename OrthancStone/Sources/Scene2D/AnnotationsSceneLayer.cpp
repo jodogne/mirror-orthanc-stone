@@ -1056,8 +1056,8 @@ namespace OrthancStone
     {
       primitive_.MovePreview(event.GetMainPosition().Apply(canvasToScene_) - sceneClick_, scene);
 
-      that_.BroadcastMessage(AnnotationChangedMessage(that_));
-      Dispatch(that_, AnnotationChangedMessage(that_));
+      that_.BroadcastMessage(AnnotationChangedMessage());
+      Dispatch(that_, AnnotationChangedMessage());
       that_.Render(scene);
 
       return true;
@@ -1069,8 +1069,8 @@ namespace OrthancStone
       primitive_.MoveDone(event.GetMainPosition().Apply(canvasToScene_) - sceneClick_, scene);
       alive_ = false;
 
-      that_.BroadcastMessage(AnnotationChangedMessage(that_));
-      Dispatch(that_, AnnotationChangedMessage(that_));
+      that_.BroadcastMessage(AnnotationChangedMessage());
+      Dispatch(that_, AnnotationChangedMessage());
       that_.Render(scene);
     }
 
@@ -2408,8 +2408,8 @@ namespace OrthancStone
         annotation_->GetHandle(1).SetCenter(event.GetMainPosition().Apply(canvasToScene_));
         annotation_->SignalMove(annotation_->GetHandle(1), scene);
 
-        layer_.BroadcastMessage(AnnotationChangedMessage(layer_));
-        Dispatch(layer_, AnnotationChangedMessage(layer_));
+        layer_.BroadcastMessage(AnnotationChangedMessage());
+        Dispatch(layer_, AnnotationChangedMessage());
         layer_.Render(scene);
         return true;
       }
@@ -2424,8 +2424,8 @@ namespace OrthancStone
     {
       annotation_ = NULL;  // IsAlive() becomes false
 
-      layer_.BroadcastMessage(AnnotationAddedMessage(layer_));
-      Dispatch(layer_, AnnotationAddedMessage(layer_));
+      layer_.BroadcastMessage(AnnotationAddedMessage());
+      Dispatch(layer_, AnnotationAddedMessage());
       layer_.Render(scene);
     }
 
@@ -2479,8 +2479,8 @@ namespace OrthancStone
       {
         length_->GetHandle(1).SetCenter(event.GetMainPosition().Apply(canvasToScene_));
         length_->SignalMove(length_->GetHandle(1), scene);
-        that_.BroadcastMessage(AnnotationChangedMessage(that_));
-        Dispatch(that_, AnnotationChangedMessage(that_));
+        that_.BroadcastMessage(AnnotationChangedMessage());
+        Dispatch(that_, AnnotationChangedMessage());
         that_.Render(scene);
         redraw = true;
       }
@@ -2489,8 +2489,8 @@ namespace OrthancStone
       {
         angle_->GetHandle(2).SetCenter(event.GetMainPosition().Apply(canvasToScene_));
         angle_->SignalMove(angle_->GetHandle(2), scene);
-        that_.BroadcastMessage(AnnotationChangedMessage(that_));
-        Dispatch(that_, AnnotationChangedMessage(that_));
+        that_.BroadcastMessage(AnnotationChangedMessage());
+        Dispatch(that_, AnnotationChangedMessage());
         that_.Render(scene);
         redraw = true;
       }
@@ -2512,16 +2512,16 @@ namespace OrthancStone
         that_.DeleteAnnotation(length_);
         length_ = NULL;
 
-        that_.BroadcastMessage(AnnotationChangedMessage(that_));
-        Dispatch(that_, AnnotationChangedMessage(that_));
+        that_.BroadcastMessage(AnnotationChangedMessage());
+        Dispatch(that_, AnnotationChangedMessage());
         that_.Render(scene);
       }
       else
       {
         angle_ = NULL;  // IsAlive() becomes false
 
-        that_.BroadcastMessage(AnnotationAddedMessage(that_));
-        Dispatch(that_, AnnotationAddedMessage(that_));
+        that_.BroadcastMessage(AnnotationAddedMessage());
+        Dispatch(that_, AnnotationAddedMessage());
         that_.Render(scene);
       }
     }
@@ -2564,8 +2564,8 @@ namespace OrthancStone
       PixelProbeAnnotation* annotation = new PixelProbeAnnotation(that, sceneClick);
       annotation->UpdateProbe(scene);
 
-      that.BroadcastMessage(AnnotationAddedMessage(that));
-      Dispatch(that, AnnotationAddedMessage(that));
+      that.BroadcastMessage(AnnotationAddedMessage());
+      Dispatch(that, AnnotationAddedMessage());
       that.Render(scene);
     }
 
@@ -2614,15 +2614,15 @@ namespace OrthancStone
       
       {
         const TextAnnotation& annotation = dynamic_cast<const TextAnnotation&>(GetAnnotation());
-        request.reset(new TextAnnotationRequiredMessage(GetLayer(), annotation.GetPointedPosition(), annotation.GetLabelPosition()));
+        request.reset(new TextAnnotationRequiredMessage(annotation.GetPointedPosition(), annotation.GetLabelPosition()));
       }
       
       Cancel(scene);  // Warning: "annotation_" is now invalid!
 
-      GetLayer().BroadcastMessage(AnnotationChangedMessage(GetLayer()));
+      GetLayer().BroadcastMessage(AnnotationChangedMessage());
       GetLayer().BroadcastMessage(*request);
 
-      Dispatch(GetLayer(), AnnotationChangedMessage(GetLayer()));
+      Dispatch(GetLayer(), AnnotationChangedMessage());
       Dispatch(GetLayer(), *request);
 
       GetLayer().Render(scene);
@@ -2743,8 +2743,8 @@ namespace OrthancStone
                                                   const ScenePoint2D& p2)
   {
     annotations_.insert(new LengthAnnotation(*this, units_, true /* show label */, p1, p2));
-    BroadcastMessage(AnnotationChangedMessage(*this));
-    Dispatch(*this, AnnotationChangedMessage(*this));
+    BroadcastMessage(AnnotationChangedMessage());
+    Dispatch(*this, AnnotationChangedMessage());
   }
   
 
@@ -2752,8 +2752,8 @@ namespace OrthancStone
                                                   const ScenePoint2D& p2)
   {
     annotations_.insert(new CircleAnnotation(*this, units_, p1, p2));
-    BroadcastMessage(AnnotationChangedMessage(*this));
-    Dispatch(*this, AnnotationChangedMessage(*this));
+    BroadcastMessage(AnnotationChangedMessage());
+    Dispatch(*this, AnnotationChangedMessage());
   }
   
 
@@ -2762,8 +2762,8 @@ namespace OrthancStone
                                                  const ScenePoint2D& p3)
   {
     annotations_.insert(new AngleAnnotation(*this, p1, p2, p3));
-    BroadcastMessage(AnnotationChangedMessage(*this));
-    Dispatch(*this, AnnotationChangedMessage(*this));
+    BroadcastMessage(AnnotationChangedMessage());
+    Dispatch(*this, AnnotationChangedMessage());
   }
   
 
@@ -2903,8 +2903,8 @@ namespace OrthancStone
         if (activeTool_ == Tool_Remove)
         {
           DeleteAnnotation(&bestHit->GetParentAnnotation());
-          BroadcastMessage(AnnotationRemovedMessage(*this));
-          Dispatch(*this, AnnotationRemovedMessage(*this));
+          BroadcastMessage(AnnotationRemovedMessage());
+          Dispatch(*this, AnnotationRemovedMessage());
           return new RemoveTracker;
         }
         else
@@ -3071,7 +3071,7 @@ namespace OrthancStone
                                                 const ScenePoint2D& labelPosition)
   {
     annotations_.insert(new TextAnnotation(*this, label, pointedPosition, labelPosition));
-    BroadcastMessage(AnnotationChangedMessage(*this));
-    Dispatch(*this, AnnotationChangedMessage(*this));
+    BroadcastMessage(AnnotationChangedMessage());
+    Dispatch(*this, AnnotationChangedMessage());
   }
 }

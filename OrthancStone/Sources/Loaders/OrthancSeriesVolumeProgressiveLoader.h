@@ -43,9 +43,7 @@
 
 namespace OrthancStone
 {
-  class OrthancSeriesVolumeProgressiveLoader;
-
-  ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(__FILE__, __LINE__, VolumeImageReadyInHighQuality, OrthancSeriesVolumeProgressiveLoader);
+  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, VolumeImageReadyInHighQuality);
 
   /**
     This class is used to manage the progressive loading of a volume that

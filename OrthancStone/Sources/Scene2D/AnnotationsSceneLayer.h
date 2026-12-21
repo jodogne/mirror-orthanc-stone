@@ -30,13 +30,11 @@
 
 namespace OrthancStone
 {
-  class AnnotationsSceneLayer;
+  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationAddedMessage);
+  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationRemovedMessage);
+  ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationChangedMessage);
 
-  ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationAddedMessage, AnnotationsSceneLayer);
-  ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationRemovedMessage, AnnotationsSceneLayer);
-  ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(__FILE__, __LINE__, AnnotationChangedMessage, AnnotationsSceneLayer);
-
-  class TextAnnotationRequiredMessage : public OriginMessage<AnnotationsSceneLayer>
+  class TextAnnotationRequiredMessage : public IMessage
   {
     ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 
@@ -45,10 +43,8 @@ namespace OrthancStone
     ScenePoint2D labelPosition_;
 
   public:
-    TextAnnotationRequiredMessage(const AnnotationsSceneLayer& origin,
-                                  ScenePoint2D pointedPosition,
+    TextAnnotationRequiredMessage(ScenePoint2D pointedPosition,
                                   ScenePoint2D labelPosition) :
-      OriginMessage(origin),
       pointedPosition_(pointedPosition),
       labelPosition_(labelPosition)
     {

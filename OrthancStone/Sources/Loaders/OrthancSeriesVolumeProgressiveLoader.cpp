@@ -328,7 +328,7 @@ namespace OrthancStone
     {
       // loading is finished!
       volumeImageReadyInHighQuality_ = true;
-      Dispatch(*this, VolumeImageReadyInHighQuality(*this));
+      Dispatch(*this, VolumeImageReadyInHighQuality());
     }
   }
 

@@ -25,18 +25,82 @@
 #include "../Common/RtViewerCore.h"
 #include "SdlStoneApplication.h"
 
+#include <boost/program_options.hpp>
+
 
 namespace OrthancStone
 {
   class Startup : public SdlStoneApplication::ICoreStartup
   {
   private:
-    std::string            orthancUrl_;
+    std::string  orthancUrl_;
+    std::string  ctSeries_;
+    std::string  doseInstance_;
+    std::string  rtStructInstance_;
 
   public:
-    Startup(int argc, char* argv[]) :
-      orthancUrl_("http://orthanc:orthanc@localhost:8043")
+    Startup(int argc, char* argv[])
     {
+      boost::program_options::options_description desc("Usage");
+
+      desc.add_options()
+        ("orthanc", boost::program_options::value<std::string>(),
+         "Base URL of the Orthanc instance")
+
+        ("ctseries", boost::program_options::value<std::string>(),
+         "Orthanc ID of the CT series to display")
+
+        ("rtdose", boost::program_options::value<std::string>(),
+         "Orthanc ID of the RT-DOSE instance to display (optional)")
+
+        ("rtstruct", boost::program_options::value<std::string>(),
+         "Orthanc ID of the RT-STRUCT instance to display (optional)")
+        ;
+
+      std::cout << desc << std::endl;
+
+      boost::program_options::variables_map vm;
+      try
+      {
+        boost::program_options::store(boost::program_options::parse_command_line(argc, argv, desc), vm);
+        boost::program_options::notify(vm);
+      }
+      catch (std::exception& e)
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadParameterType,
+                                        "Please check your command line options! (\"" + std::string(e.what()) + "\")");
+      }
+
+      if (vm.count("orthanc") == 0)
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadParameterType,
+                                        "Command-line options \"--orthanc\" is missing");
+      }
+      else
+      {
+        // maybe check URL validity here
+        orthancUrl_ = vm["orthanc"].as<std::string>();
+      }
+
+      if (vm.count("ctseries") == 0)
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadParameterType,
+                                        "Command-line options \"--ctseries\" is missing");
+      }
+      else
+      {
+        ctSeries_ = vm["ctseries"].as<std::string>();
+      }
+
+      if (vm.count("rtdose") > 0)
+      {
+        doseInstance_ = vm["rtdose"].as<std::string>();
+      }
+
+      if (vm.count("rtstruct") > 0)
+      {
+        rtStructInstance_ = vm["rtstruct"].as<std::string>();
+      }
     }
 
     const std::string& GetOrthancUrl() const
@@ -46,10 +110,7 @@ namespace OrthancStone
 
     virtual void Start(IApplicationCore& core) ORTHANC_OVERRIDE
     {
-      // Brain^TomoH - PatientID: 007
-      dynamic_cast<RtViewerCore&>(core).LoadFromOrthanc("7a69e770-747a2d03-bb164de0-3eb88547-a8406e5d",
-                                                        "f3dd68c4-1e3fd01d-1998d86f-49395353-b752f694",
-                                                        "ef56d712-8cb3b61d-5bbcf2c4-828dfc5d-988f7ec2");
+      dynamic_cast<RtViewerCore&>(core).LoadFromOrthanc(ctSeries_, doseInstance_, rtStructInstance_);
     }
   };
 }

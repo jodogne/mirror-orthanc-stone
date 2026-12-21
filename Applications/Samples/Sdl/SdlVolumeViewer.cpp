@@ -45,34 +45,34 @@ namespace OrthancStone
       resourceId_("a7e40137-e4b37f56-14ce875b-9a81702d-eac823bf"),
       projection_(VolumeProjection_Axial)
     {
-      namespace po = boost::program_options;
-      po::options_description desc("Usage");
+      boost::program_options::options_description desc("Usage");
 
       desc.add_options()
-        ("orthanc", po::value<std::string>()->default_value(orthancUrl_),
+        ("orthanc", boost::program_options::value<std::string>()->default_value(orthancUrl_),
          "Base URL of the Orthanc instance")
 
-        ("series", po::value<std::string>(),
+        ("series", boost::program_options::value<std::string>(),
          "Orthanc ID of the series to display")
 
-        ("instance", po::value<std::string>(),
+        ("instance", boost::program_options::value<std::string>(),
          "Orthanc ID of the instance to display")
 
-        ("projection", po::value<std::string>()->default_value("axial"),
+        ("projection", boost::program_options::value<std::string>()->default_value("axial"),
          "Projection to use: \"axial\", \"sagittal\", or \"coronal\"")
         ;
 
       std::cout << desc << std::endl;
 
-      po::variables_map vm;
+      boost::program_options::variables_map vm;
       try
       {
-        po::store(po::parse_command_line(argc, argv, desc), vm);
-        po::notify(vm);
+        boost::program_options::store(boost::program_options::parse_command_line(argc, argv, desc), vm);
+        boost::program_options::notify(vm);
       }
       catch (std::exception& e)
       {
-        std::cerr << "Please check your command line options! (\"" << e.what() << "\")" << std::endl;
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadParameterType,
+                                        "Please check your command line options! (\"" + std::string(e.what()) + "\")");
       }
 
       if (vm.count("orthanc") > 0)

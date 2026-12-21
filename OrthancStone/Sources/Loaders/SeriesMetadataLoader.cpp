@@ -71,7 +71,7 @@ namespace OrthancStone
         {
           series_[seriesInstanceUid] = message.GetResources();
 
-          SuccessMessage loadedMessage(*this, message.GetDicomSource(), studyInstanceUid,
+          SuccessMessage loadedMessage(message.GetDicomSource(), studyInstanceUid,
                                        seriesInstanceUid, *message.GetResources());
           BroadcastMessage(loadedMessage);
         }
@@ -154,8 +154,7 @@ namespace OrthancStone
               {
                 // The series is complete
                 SuccessMessage loadedMessage(
-                  *this, message.GetDicomSource(),
-                  studyInstanceUid, seriesInstanceUid, *series->second);
+                  message.GetDicomSource(), studyInstanceUid, seriesInstanceUid, *series->second);
                 loadedMessage.SetDicomDir(dicomDirPath_, dicomDir_);
                 BroadcastMessage(loadedMessage);
               }
@@ -172,13 +171,10 @@ namespace OrthancStone
   }
 
 
-  SeriesMetadataLoader::SuccessMessage::SuccessMessage(
-    const SeriesMetadataLoader& loader,
-    const DicomSource& source,
-    const std::string& studyInstanceUid,
-    const std::string& seriesInstanceUid,
-    LoadedDicomResources& instances) :
-    OriginMessage(loader),
+  SeriesMetadataLoader::SuccessMessage::SuccessMessage(const DicomSource& source,
+                                                       const std::string& studyInstanceUid,
+                                                       const std::string& seriesInstanceUid,
+                                                       LoadedDicomResources& instances) :
     source_(source),
     studyInstanceUid_(studyInstanceUid),
     seriesInstanceUid_(seriesInstanceUid),

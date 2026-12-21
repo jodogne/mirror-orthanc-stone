@@ -58,7 +58,7 @@ namespace OrthancStone
     void Handle(const DicomResourcesLoadedMessage& message);
 
   public:
-    class SuccessMessage : public OriginMessage<SeriesMetadataLoader>
+    class SuccessMessage : public IMessage
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 
@@ -71,8 +71,7 @@ namespace OrthancStone
       boost::shared_ptr<LoadedDicomResources>  dicomDir_;
 
     public:
-      SuccessMessage(const SeriesMetadataLoader& loader,
-                     const DicomSource& source,
+      SuccessMessage(const DicomSource& source,
                      const std::string& studyInstanceUid,
                      const std::string& seriesInstanceUid,
                      LoadedDicomResources& instances);

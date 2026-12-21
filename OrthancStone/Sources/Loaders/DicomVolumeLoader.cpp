@@ -122,9 +122,8 @@ namespace OrthancStone
     volume_->IncrementRevision();
 
     {
-      VolumeUpdatedMessage updated(*this, 
-                                   static_cast<unsigned int>(frameIndex));
-      
+      assert(volume_);
+      VolumeUpdatedMessage updated(*volume_, static_cast<unsigned int>(frameIndex));
       BroadcastMessage(updated);
     }
 
@@ -132,7 +131,8 @@ namespace OrthancStone
 
     if (remaining_ == 0)
     {
-      VolumeReadyMessage ready(*this);
+      assert(volume_);
+      VolumeReadyMessage ready(*volume_);
       BroadcastMessage(ready);
     }
   }
@@ -158,7 +158,8 @@ namespace OrthancStone
     }
     else
     {
-      VolumeReadyMessage ready(*this);
+      assert(volume_);
+      VolumeReadyMessage ready(*volume_);
       BroadcastMessage(ready);
     }
   }

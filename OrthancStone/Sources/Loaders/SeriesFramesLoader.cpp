@@ -145,7 +145,7 @@ namespace OrthancStone
                << image.GetHeight() << ", " << Orthanc::EnumerationToString(image.GetFormat())
                << ", quality " << payload.GetQuality();
       
-    FrameDecodedMessage message(*this, frameIndex, payload.GetQuality(), image, instance, parameters, payload.GetUserPayload());
+    FrameDecodedMessage message(frameIndex, payload.GetQuality(), image, instance, parameters, payload.GetUserPayload());
     BroadcastMessage(message);
 
     New::IObservable::Dispatch(*this, message);

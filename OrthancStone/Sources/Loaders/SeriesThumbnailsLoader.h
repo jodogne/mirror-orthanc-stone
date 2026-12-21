@@ -75,7 +75,7 @@ namespace OrthancStone
     };
 
   public:
-    class SuccessMessage : public OriginMessage<SeriesThumbnailsLoader>
+    class SuccessMessage : public IMessage
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
       
@@ -86,12 +86,10 @@ namespace OrthancStone
       const Thumbnail&     thumbnail_;
 
     public:
-      SuccessMessage(const SeriesThumbnailsLoader& origin,
-                     const DicomSource& source,
+      SuccessMessage(const DicomSource& source,
                      const std::string& studyInstanceUid,
                      const std::string& seriesInstanceUid,
                      const Thumbnail& thumbnail) :
-        OriginMessage(origin),
         source_(source),
         studyInstanceUid_(studyInstanceUid),
         seriesInstanceUid_(seriesInstanceUid),

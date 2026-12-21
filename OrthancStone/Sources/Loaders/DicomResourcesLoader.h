@@ -51,10 +51,8 @@ namespace OrthancStone
   class ParseDicomFromFileCommand;
 #endif
 
-  class DicomResourcesLoader;
-
   // TODO Refactoring - Move to a separate file
-  class DicomResourcesLoadedMessage : public OriginMessage<DicomResourcesLoader>
+  class DicomResourcesLoadedMessage : public IMessage
   {
     ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 
@@ -65,12 +63,10 @@ namespace OrthancStone
     const Orthanc::IDynamicObject*           userPayload_;
 
   public:
-    DicomResourcesLoadedMessage(const DicomResourcesLoader& origin,
-                                boost::shared_ptr<LoadedDicomResources> resources,
+    DicomResourcesLoadedMessage(boost::shared_ptr<LoadedDicomResources> resources,
                                 int priority,
                                 const DicomSource& source,
                                 const Orthanc::IDynamicObject* userPayload) :
-      OriginMessage(origin),
       resources_(resources),
       priority_(priority),
       source_(source),

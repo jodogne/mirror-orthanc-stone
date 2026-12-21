@@ -46,48 +46,49 @@ namespace OrthancStone
     void Handle(const FrameDecodedMessage& message);
 
   public:
-    class VolumeReadyMessage : public OriginMessage<DicomVolumeLoader>
+    class VolumeReadyMessage : public IMessage
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 
+      const DicomVolumeImage&  volume_;
+
     public:
-      explicit VolumeReadyMessage(const DicomVolumeLoader& loader) :
-        OriginMessage(loader)
+      explicit VolumeReadyMessage(const DicomVolumeImage& volume) :
+        volume_(volume)
       {
       }
 
       const DicomVolumeImage& GetVolume() const
       {
-        assert(GetOrigin().GetVolume());
-        return *GetOrigin().GetVolume();
+        return volume_;
       }
     };
 
 
-    class VolumeUpdatedMessage : public OriginMessage<DicomVolumeLoader>
+    class VolumeUpdatedMessage : public IMessage
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 
     private:
-      unsigned int   axial_;
+      const DicomVolumeImage&  volume_;
+      unsigned int             axial_;
 
     public:
-      VolumeUpdatedMessage(const DicomVolumeLoader& loader,
+      VolumeUpdatedMessage(const DicomVolumeImage& volume,
                            unsigned int axial) :
-        OriginMessage(loader),
+        volume_(volume),
         axial_(axial)
       {
+      }
+
+      const DicomVolumeImage& GetVolume() const
+      {
+        return volume_;
       }
 
       unsigned int GetAxialIndex() const
       {
         return axial_;
-      }
-
-      const DicomVolumeImage& GetVolume() const
-      {
-        assert(GetOrigin().GetVolume());
-        return *GetOrigin().GetVolume();
       }
     };
 

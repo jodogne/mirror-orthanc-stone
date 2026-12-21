@@ -35,10 +35,8 @@
 
 namespace OrthancStone
 {
-  class SeriesFramesLoader;
-
   // TODO Refactoring - Move to a separate file
-  class FrameDecodedMessage : public OriginMessage<SeriesFramesLoader>
+  class FrameDecodedMessage : public IMessage
   {
     ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 
@@ -51,14 +49,12 @@ namespace OrthancStone
     Orthanc::IDynamicObject*        userPayload_; // Ownership is maintained by the caller
 
   public:
-    FrameDecodedMessage(const SeriesFramesLoader& loader,
-                        size_t frameIndex,
+    FrameDecodedMessage(size_t frameIndex,
                         unsigned int quality,
                         const Orthanc::ImageAccessor& image,
                         const Orthanc::DicomMap& instance,
                         const DicomInstanceParameters&  parameters,
                         Orthanc::IDynamicObject* userPayload) :
-      OriginMessage(loader),
       frameIndex_(frameIndex),
       quality_(quality),
       image_(image),

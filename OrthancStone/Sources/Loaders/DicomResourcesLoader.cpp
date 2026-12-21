@@ -95,7 +95,7 @@ namespace OrthancStone
 
     void BroadcastSuccess()
     {
-      DicomResourcesLoadedMessage message(*loader_, target_, priority_, source_, userPayload_.get());
+      DicomResourcesLoadedMessage message(target_, priority_, source_, userPayload_.get());
       loader_->BroadcastMessage(message);
 
       //loader_->Notify(*loader_, message);

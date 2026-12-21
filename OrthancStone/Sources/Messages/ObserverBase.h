@@ -57,14 +57,14 @@ namespace OrthancStone
       }
 
       template <typename TMessage>
-      ICallable* CreateCallable(void (TObserver::* MemberMethod) (const TMessage&))
+      ICallable* CreateCallable(void (TObserver::* MemberMethod) (const IObservable&, const TMessage&))
       {
         return new Callable<TObserver, TMessage>(GetSharedObserver(), MemberMethod);
       }
 
       template <typename TMessage>
       void OldRegister(IObservable& observable,
-                       void (TObserver::* MemberMethod) (const TMessage&))
+                       void (TObserver::* MemberMethod) (const IObservable&, const TMessage&))
       {
         observable.RegisterCallable(CreateCallable(MemberMethod));
       }

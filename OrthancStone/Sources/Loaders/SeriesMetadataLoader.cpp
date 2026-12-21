@@ -52,7 +52,8 @@ namespace OrthancStone
   }
 
 
-  void SeriesMetadataLoader::Handle(const DicomResourcesLoadedMessage& message)
+  void SeriesMetadataLoader::Handle(const Old::IObservable& origin,
+                                    const DicomResourcesLoadedMessage& message)
   {
     assert(message.GetResources());
 

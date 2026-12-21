@@ -128,7 +128,8 @@ namespace OrthancStone
   }
   
 
-  void LoaderStateMachine::HandleExceptionMessage(const OracleCommandExceptionMessage& message)
+  void LoaderStateMachine::HandleExceptionMessage(const Old::IObservable& origin,
+                                                  const OracleCommandExceptionMessage& message)
   {
     LOG(ERROR) << "LoaderStateMachine::HandleExceptionMessage: error in the state machine, stopping all processing. Caller: "
       << message.GetOrigin().GetCallerName();
@@ -138,7 +139,8 @@ namespace OrthancStone
   }
 
   template <typename T>
-  void LoaderStateMachine::HandleSuccessMessage(const T& message)
+  void LoaderStateMachine::HandleSuccessMessage(const Old::IObservable& origin,
+                                                const T& message)
   {
     if (activeCommands_ == 0) {
       LOG(ERROR) << "LoaderStateMachine(" << std::hex << this << std::dec << ")::HandleSuccessMessage : activeCommands_ should be > 0 but is: " << activeCommands_;

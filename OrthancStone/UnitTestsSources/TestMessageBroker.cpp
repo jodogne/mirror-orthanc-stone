@@ -52,7 +52,8 @@ namespace {
   class MyObserver : public Old::ObserverBase<MyObserver>
   {
   public:
-    void HandleCompletedMessage(const MyObservable::MyCustomMessage& message)
+    void HandleCompletedMessage(const Old::IObservable& origin,
+                                const MyObservable::MyCustomMessage& message)
     {
       testCounter += message.payload_;
     }

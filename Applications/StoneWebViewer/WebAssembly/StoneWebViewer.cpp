@@ -780,7 +780,8 @@ private:
   {
   }
 
-  void Handle(const OrthancStone::DicomResourcesLoadedMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::DicomResourcesLoadedMessage& message)
   {
     const Orthanc::SingleValueObject<Orthanc::ResourceType>& payload =
       dynamic_cast<const Orthanc::SingleValueObject<Orthanc::ResourceType>&>(message.GetUserPayload());
@@ -891,7 +892,8 @@ private:
     }
   }
 
-  void Handle(const OrthancStone::SeriesThumbnailsLoader::SuccessMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::SeriesThumbnailsLoader::SuccessMessage& message)
   {
     if (observer_.get() != NULL)
     {
@@ -900,7 +902,8 @@ private:
     }
   }
 
-  void Handle(const OrthancStone::SeriesMetadataLoader::SuccessMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::SeriesMetadataLoader::SuccessMessage& message)
   {
     for (size_t i = 0; i < message.GetInstancesCount(); i++)
     {
@@ -1017,7 +1020,8 @@ private:
   };
 
 
-  void Handle(const OrthancStone::ParseDicomSuccessMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::ParseDicomSuccessMessage& message)
   {
     const InstanceInfo& info = dynamic_cast<const InstanceInfo&>(message.GetOrigin().GetPayload());
 
@@ -1112,7 +1116,8 @@ private:
     }
   }
 
-  void HandleInstanceThumbnail(const OrthancStone::HttpCommand::SuccessMessage& message)
+  void HandleInstanceThumbnail(const OrthancStone::Old::IObservable& origin,
+                               const OrthancStone::HttpCommand::SuccessMessage& message)
   {
     if (observer_.get() != NULL)
     {
@@ -2346,17 +2351,20 @@ private:
       return *viewport_;
     }
     
-    virtual void Handle(const OrthancStone::DicomResourcesLoadedMessage& message) const
+    virtual void Handle(const OrthancStone::Old::IObservable& origin,
+                        const OrthancStone::DicomResourcesLoadedMessage& message) const
     {
       throw Orthanc::OrthancException(Orthanc::ErrorCode_NotImplemented);
     }
     
-    virtual void Handle(const OrthancStone::HttpCommand::SuccessMessage& message) const
+    virtual void Handle(const OrthancStone::Old::IObservable& origin,
+                        const OrthancStone::HttpCommand::SuccessMessage& message) const
     {
       throw Orthanc::OrthancException(Orthanc::ErrorCode_NotImplemented);
     }
 
-    virtual void Handle(const OrthancStone::ParseDicomSuccessMessage& message) const
+    virtual void Handle(const OrthancStone::Old::IObservable& origin,
+                        const OrthancStone::ParseDicomSuccessMessage& message) const
     {
       throw Orthanc::OrthancException(Orthanc::ErrorCode_NotImplemented);
     }
@@ -2370,7 +2378,8 @@ private:
     {
     }
     
-    virtual void Handle(const OrthancStone::DicomResourcesLoadedMessage& message) const ORTHANC_OVERRIDE
+    virtual void Handle(const OrthancStone::Old::IObservable& origin,
+                        const OrthancStone::DicomResourcesLoadedMessage& message) const ORTHANC_OVERRIDE
     {
       if (message.GetResources()->GetSize() != 1)
       {
@@ -2449,7 +2458,8 @@ private:
     {
     }
     
-    virtual void Handle(const OrthancStone::HttpCommand::SuccessMessage& message) const ORTHANC_OVERRIDE
+    virtual void Handle(const OrthancStone::Old::IObservable& origin,
+                        const OrthancStone::HttpCommand::SuccessMessage& message) const ORTHANC_OVERRIDE
     {
       std::unique_ptr<Orthanc::JpegReader> jpeg(new Orthanc::JpegReader);
       jpeg->ReadFromMemory(message.GetAnswer());
@@ -2546,7 +2556,8 @@ private:
     {
     }
     
-    virtual void Handle(const OrthancStone::ParseDicomSuccessMessage& message) const ORTHANC_OVERRIDE
+    virtual void Handle(const OrthancStone::Old::IObservable& origin,
+                        const OrthancStone::ParseDicomSuccessMessage& message) const ORTHANC_OVERRIDE
     {
       GetViewport().frames_->EnrichInstance(sopInstanceUid_, message.GetDicom());
 
@@ -3386,19 +3397,22 @@ private:
     return true;
   }
 
-  void Handle(const OrthancStone::DicomResourcesLoadedMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::DicomResourcesLoadedMessage& message)
   {
-    dynamic_cast<const ICommand&>(message.GetUserPayload()).Handle(message);
+    dynamic_cast<const ICommand&>(message.GetUserPayload()).Handle(origin, message);
   }
 
-  void Handle(const OrthancStone::HttpCommand::SuccessMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::HttpCommand::SuccessMessage& message)
   {
-    dynamic_cast<const ICommand&>(message.GetOrigin().GetPayload()).Handle(message);
+    dynamic_cast<const ICommand&>(message.GetOrigin().GetPayload()).Handle(origin, message);
   }
 
-  void Handle(const OrthancStone::ParseDicomSuccessMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::ParseDicomSuccessMessage& message)
   {
-    dynamic_cast<const ICommand&>(message.GetOrigin().GetPayload()).Handle(message);
+    dynamic_cast<const ICommand&>(message.GetOrigin().GetPayload()).Handle(origin, message);
   }
 
 
@@ -3429,17 +3443,20 @@ private:
     }
   }
   
-  void Handle(const OrthancStone::ViewportController::SceneTransformChanged& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::ViewportController::SceneTransformChanged& message)
   {
     RefreshAnnotations(false /* don't save */);
   }
 
-  void Handle(const OrthancStone::AnnotationChangedMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::AnnotationChangedMessage& message)
   {
     RefreshAnnotations(true /* save */);
   }
 
-  void Handle(const OrthancStone::AnnotationAddedMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::AnnotationAddedMessage& message)
   {
     RefreshAnnotations(true /* save */);
 
@@ -3449,7 +3466,8 @@ private:
     }
   }
 
-  void Handle(const OrthancStone::AnnotationRemovedMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::AnnotationRemovedMessage& message)
   {
     RefreshAnnotations(true /* save */);
 
@@ -3459,7 +3477,8 @@ private:
     }
   }
 
-  void Handle(const OrthancStone::TextAnnotationRequiredMessage& message)
+  void Handle(const OrthancStone::Old::IObservable& origin,
+              const OrthancStone::TextAnnotationRequiredMessage& message)
   {
     if (observer_.get() != NULL)
     {

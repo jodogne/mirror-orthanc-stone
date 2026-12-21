@@ -74,7 +74,8 @@ namespace OrthancStone
     OldRegister<ViewportController::SceneTransformChanged>(*controller_, &MeasureTool::OnSceneTransformChanged);
   }
 
-  void MeasureTool::OnSceneTransformChanged(const ViewportController::SceneTransformChanged& message)
+  void MeasureTool::OnSceneTransformChanged(const Old::IObservable& origin,
+                                            const ViewportController::SceneTransformChanged& message)
   {
     // TODO Refactoring - This is not called
     RefreshScene();

@@ -461,21 +461,24 @@ namespace OrthancStone
   }    
 
   
-  void SeriesThumbnailsLoader::Handle(const HttpCommand::SuccessMessage& message)
+  void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
+                                      const HttpCommand::SuccessMessage& message)
   {
     assert(message.GetOrigin().HasPayload());
     dynamic_cast<Handler&>(message.GetOrigin().GetPayload()).HandleSuccess(message.GetAnswer(), message.GetAnswerHeaders());
   }
 
 
-  void SeriesThumbnailsLoader::Handle(const OrthancRestApiCommand::SuccessMessage& message)
+  void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
+                                      const OrthancRestApiCommand::SuccessMessage& message)
   {
     assert(message.GetOrigin().HasPayload());
     dynamic_cast<Handler&>(message.GetOrigin().GetPayload()).HandleSuccess(message.GetAnswer(), message.GetAnswerHeaders());
   }
 
 
-  void SeriesThumbnailsLoader::Handle(const GetOrthancImageCommand::SuccessMessage& message)
+  void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
+                                      const GetOrthancImageCommand::SuccessMessage& message)
   {
     assert(message.GetOrigin().HasPayload());
     const ThumbnailInformation& info = dynamic_cast<ThumbnailInformation&>(message.GetOrigin().GetPayload());
@@ -493,18 +496,19 @@ namespace OrthancStone
 
 
 #if ORTHANC_ENABLE_DCMTK == 1
-  void SeriesThumbnailsLoader::Handle(const ParseDicomSuccessMessage& message)
+  void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
+                                      const ParseDicomSuccessMessage& message)
   {
     assert(message.GetOrigin().HasPayload());
-    const ParseDicomFromWadoCommand& origin =
+    const ParseDicomFromWadoCommand& origin2 =
       dynamic_cast<const ParseDicomFromWadoCommand&>(message.GetOrigin());
-    const ThumbnailInformation& info = dynamic_cast<ThumbnailInformation&>(origin.GetPayload());
+    const ThumbnailInformation& info = dynamic_cast<ThumbnailInformation&>(origin2.GetPayload());
 
     Orthanc::DicomTransferSyntax transferSyntax;
     if (!message.GetDicom().LookupTransferSyntax(transferSyntax))
     {      
       throw Orthanc::OrthancException(Orthanc::ErrorCode_BadFileFormat,
-                                      "DICOM instance without a transfer syntax: " + origin.GetSopInstanceUid());
+                                      "DICOM instance without a transfer syntax: " + origin2.GetSopInstanceUid());
     }
     else if (!ImageToolbox::IsDecodingSupported(transferSyntax))
     {
@@ -512,10 +516,10 @@ namespace OrthancStone
                 << "as I don't support this transfer syntax: " << Orthanc::GetTransferSyntaxUid(transferSyntax);
 
       Schedule(ParseDicomFromWadoCommand::Create(
-                 origin.GetSource(), info.GetStudyInstanceUid(), info.GetSeriesInstanceUid(),
-                 origin.GetSopInstanceUid(), true, Orthanc::DicomTransferSyntax_LittleEndianExplicit,
+                 origin2.GetSource(), info.GetStudyInstanceUid(), info.GetSeriesInstanceUid(),
+                 origin2.GetSopInstanceUid(), true, Orthanc::DicomTransferSyntax_LittleEndianExplicit,
                  new ThumbnailInformation(
-                   origin.GetSource(), info.GetStudyInstanceUid(), info.GetSeriesInstanceUid())));
+                   origin2.GetSource(), info.GetStudyInstanceUid(), info.GetSeriesInstanceUid())));
     }
     else
     {
@@ -565,7 +569,8 @@ namespace OrthancStone
 #endif
 
 
-  void SeriesThumbnailsLoader::Handle(const OracleCommandExceptionMessage& message)
+  void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
+                                      const OracleCommandExceptionMessage& message)
   {
     const OracleCommandBase& command = dynamic_cast<const OracleCommandBase&>(message.GetOrigin());
     assert(command.HasPayload());

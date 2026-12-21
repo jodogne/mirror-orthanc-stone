@@ -502,7 +502,8 @@ namespace OrthancStone
 #endif
   
     
-  void DicomResourcesLoader::Handle(const HttpCommand::SuccessMessage& message)
+  void DicomResourcesLoader::Handle(const Old::IObservable& origin,
+                                    const HttpCommand::SuccessMessage& message)
   {
     if (message.GetOrigin().HasPayload())
     {
@@ -511,7 +512,8 @@ namespace OrthancStone
   }
 
 
-  void DicomResourcesLoader::Handle(const OrthancRestApiCommand::SuccessMessage& message)
+  void DicomResourcesLoader::Handle(const Old::IObservable& origin,
+                                    const OrthancRestApiCommand::SuccessMessage& message)
   {
     if (message.GetOrigin().HasPayload())
     {
@@ -520,7 +522,8 @@ namespace OrthancStone
   }
 
 
-  void DicomResourcesLoader::Handle(const ReadFileCommand::SuccessMessage& message)
+  void DicomResourcesLoader::Handle(const Old::IObservable& origin,
+                                    const ReadFileCommand::SuccessMessage& message)
   {
     if (message.GetOrigin().HasPayload())
     {
@@ -530,7 +533,8 @@ namespace OrthancStone
 
 
 #if ORTHANC_ENABLE_DCMTK == 1
-  void DicomResourcesLoader::Handle(const ParseDicomSuccessMessage& message)
+  void DicomResourcesLoader::Handle(const Old::IObservable& origin,
+                                    const ParseDicomSuccessMessage& message)
   {
     if (message.GetOrigin().HasPayload())
     {
@@ -555,7 +559,8 @@ namespace OrthancStone
 #endif
 
 
-  void DicomResourcesLoader::Handle(const OracleCommandExceptionMessage& message)
+  void DicomResourcesLoader::Handle(const Old::IObservable& origin,
+                                    const OracleCommandExceptionMessage& message)
   {
     // TODO
     LOG(ERROR) << "Exception: " << message.GetException().What();

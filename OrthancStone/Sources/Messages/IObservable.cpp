@@ -83,7 +83,7 @@ namespace OrthancStone
               try
               {
                 // LOG(INFO) << "IN Handling message : " << message.GetIdentifier().AsString();
-                (*it)->Apply(message);
+                (*it)->Apply(*this, message);
                 // LOG(INFO) << "OUT Handling message : " << message.GetIdentifier().AsString();
               }
               catch (Orthanc::OrthancException& e)

@@ -117,16 +117,21 @@ namespace OrthancStone
     class DicomDirHandler;
 #endif
 
-    void Handle(const HttpCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const HttpCommand::SuccessMessage& message);
 
-    void Handle(const OrthancRestApiCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const OrthancRestApiCommand::SuccessMessage& message);
 
-    void Handle(const ReadFileCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const ReadFileCommand::SuccessMessage& message);
 
-    void Handle(const OracleCommandExceptionMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const OracleCommandExceptionMessage& message);
 
 #if ORTHANC_ENABLE_DCMTK == 1
-    void Handle(const ParseDicomSuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const ParseDicomSuccessMessage& message);
 #endif
 
     void ScheduleLoadOrthancInstanceTags(boost::shared_ptr<LoadedDicomResources> target,

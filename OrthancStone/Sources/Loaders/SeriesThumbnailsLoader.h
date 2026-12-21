@@ -159,17 +159,22 @@ namespace OrthancStone
 
     void Schedule(IOracleCommand* command);
   
-    void Handle(const HttpCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const HttpCommand::SuccessMessage& message);
 
-    void Handle(const OrthancRestApiCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const OrthancRestApiCommand::SuccessMessage& message);
 
-    void Handle(const GetOrthancImageCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const GetOrthancImageCommand::SuccessMessage& message);
 
 #if ORTHANC_ENABLE_DCMTK == 1
-    void Handle(const ParseDicomSuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const ParseDicomSuccessMessage& message);
 #endif
 
-    void Handle(const OracleCommandExceptionMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const OracleCommandExceptionMessage& message);
 
     SeriesThumbnailsLoader(StoneApplication::Context& context,
                            int priority);

@@ -92,7 +92,8 @@ namespace OrthancStone
        This method is called when the scene transform changes. It allows to 
        recompute the visual elements whose content depend upon the scene transform
     */
-    void OnSceneTransformChanged(const ViewportController::SceneTransformChanged& message);
+    void OnSceneTransformChanged(const Old::IObservable& origin,
+                                 const ViewportController::SceneTransformChanged& message);
     
     /**
        This function must be implemented by the measuring tool to return whether

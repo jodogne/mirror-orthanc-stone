@@ -114,15 +114,18 @@ namespace OrthancStone
 
     void ScheduleNextSliceDownload();
 
-    void LoadGeometry(const OrthancRestApiCommand::SuccessMessage& message);
+    void LoadGeometry(const Old::IObservable& origin,
+                      const OrthancRestApiCommand::SuccessMessage& message);
 
     void SetSliceContent(unsigned int sliceIndex,
                          const Orthanc::ImageAccessor& image,
                          unsigned int quality);
 
-    void LoadBestQualitySliceContent(const GetOrthancImageCommand::SuccessMessage& message);
+    void LoadBestQualitySliceContent(const Old::IObservable& origin,
+                                     const GetOrthancImageCommand::SuccessMessage& message);
 
-    void LoadJpegSliceContent(const GetOrthancWebViewerJpegCommand::SuccessMessage& message);
+    void LoadJpegSliceContent(const Old::IObservable& origin,
+                              const GetOrthancWebViewerJpegCommand::SuccessMessage& message);
 
     StoneApplication::Context&                      context_;
     bool                                            active_;

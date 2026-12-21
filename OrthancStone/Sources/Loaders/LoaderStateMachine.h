@@ -96,10 +96,12 @@ namespace OrthancStone
 
     void Clear();
 
-    void HandleExceptionMessage(const OracleCommandExceptionMessage& message);
+    void HandleExceptionMessage(const Old::IObservable& origin,
+                                const OracleCommandExceptionMessage& message);
 
     template <typename T>
-    void HandleSuccessMessage(const T& message);
+    void HandleSuccessMessage(const Old::IObservable& origin,
+                              const T& message);
 
     typedef std::list<IOracleCommand*>  PendingCommands;
 

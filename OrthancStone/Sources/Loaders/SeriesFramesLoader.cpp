@@ -234,7 +234,8 @@ namespace OrthancStone
 
 
 #if ORTHANC_ENABLE_DCMTK == 1
-  void SeriesFramesLoader::Handle(const ParseDicomSuccessMessage& message)
+  void SeriesFramesLoader::Handle(const Old::IObservable& origin,
+                                  const ParseDicomSuccessMessage& message)
   {
     assert(message.GetOrigin().HasPayload());
 
@@ -253,7 +254,8 @@ namespace OrthancStone
 #endif
 
 
-  void SeriesFramesLoader::Handle(const GetOrthancImageCommand::SuccessMessage& message)
+  void SeriesFramesLoader::Handle(const Old::IObservable& origin,
+                                  const GetOrthancImageCommand::SuccessMessage& message)
   {
     assert(message.GetOrigin().HasPayload());
 
@@ -264,7 +266,8 @@ namespace OrthancStone
   }
 
 
-  void SeriesFramesLoader::Handle(const GetOrthancWebViewerJpegCommand::SuccessMessage& message)
+  void SeriesFramesLoader::Handle(const Old::IObservable& origin,
+                                  const GetOrthancWebViewerJpegCommand::SuccessMessage& message)
   {
     assert(message.GetOrigin().HasPayload());
 
@@ -275,7 +278,8 @@ namespace OrthancStone
   }
 
 
-  void SeriesFramesLoader::Handle(const OrthancRestApiCommand::SuccessMessage& message)
+  void SeriesFramesLoader::Handle(const Old::IObservable& origin,
+                                  const OrthancRestApiCommand::SuccessMessage& message)
   {
     // This is to handle "/rendered" in DICOMweb
     assert(message.GetOrigin().HasPayload());
@@ -284,7 +288,8 @@ namespace OrthancStone
   }
 
 
-  void SeriesFramesLoader::Handle(const HttpCommand::SuccessMessage& message)
+  void SeriesFramesLoader::Handle(const Old::IObservable& origin,
+                                  const HttpCommand::SuccessMessage& message)
   {
     // This is to handle "/rendered" in DICOMweb
     assert(message.GetOrigin().HasPayload());

@@ -38,6 +38,8 @@ namespace OrthancStone
 {
   namespace Old
   {
+    class IObservable;
+
     // This is referencing an object and member function that can be notified
     // by an IObservable.  The object must derive from IO
     // The member functions must be of type "void Method(const IMessage& message)" or reference a derived class of IMessage
@@ -48,7 +50,8 @@ namespace OrthancStone
       {
       }
 
-      virtual void Apply(const IMessage& message) = 0;
+      virtual void Apply(const IObservable& origin,
+                         const IMessage& message) = 0;
 
       virtual const MessageIdentifier& GetMessageIdentifier() = 0;
 
@@ -61,7 +64,7 @@ namespace OrthancStone
     class Callable : public ICallable
     {
     private:
-      typedef void (TObserver::* MemberMethod) (const TMessage&);
+      typedef void (TObserver::* MemberMethod) (const IObservable&, const TMessage&);
 
       boost::weak_ptr<IObserver>  observer_;
       MemberMethod                function_;
@@ -74,14 +77,15 @@ namespace OrthancStone
       {
       }
 
-      virtual void Apply(const IMessage& message)
+      virtual void Apply(const IObservable& origin,
+                         const IMessage& message)
       {
         boost::shared_ptr<IObserver> lock(observer_);
         if (lock)
         {
           TObserver& observer = dynamic_cast<TObserver&>(*lock);
           const TMessage& typedMessage = dynamic_cast<const TMessage&>(message);
-          (observer.*function_) (typedMessage);
+          (observer.*function_) (origin, typedMessage);
         }
       }
 

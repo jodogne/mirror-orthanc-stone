@@ -130,16 +130,21 @@ namespace OrthancStone
                                 const std::map<std::string, std::string>& headers);
 
 #if ORTHANC_ENABLE_DCMTK == 1
-    void Handle(const ParseDicomSuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const ParseDicomSuccessMessage& message);
 #endif
 
-    void Handle(const GetOrthancImageCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const GetOrthancImageCommand::SuccessMessage& message);
 
-    void Handle(const GetOrthancWebViewerJpegCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const GetOrthancWebViewerJpegCommand::SuccessMessage& message);
 
-    void Handle(const OrthancRestApiCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const OrthancRestApiCommand::SuccessMessage& message);
 
-    void Handle(const HttpCommand::SuccessMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const HttpCommand::SuccessMessage& message);
 
   public:
     static boost::shared_ptr<SeriesFramesLoader> Create(StoneApplication::Context& context,

@@ -335,7 +335,8 @@ namespace OrthancStone
 /**
    This is called in response to GET "/series/XXXXXXXXXXXXX/instances-tags"
 */
-  void OrthancSeriesVolumeProgressiveLoader::LoadGeometry(const OrthancRestApiCommand::SuccessMessage& message)
+  void OrthancSeriesVolumeProgressiveLoader::LoadGeometry(const Old::IObservable& origin,
+                                                          const OrthancRestApiCommand::SuccessMessage& message)
   {
 #if STONE_TIME_BLOCKING_OPS
     boost::posix_time::ptime timerStart = boost::posix_time::microsec_clock::universal_time();
@@ -458,6 +459,7 @@ namespace OrthancStone
   }
 
   void OrthancSeriesVolumeProgressiveLoader::LoadBestQualitySliceContent(
+    const Old::IObservable& origin,
     const GetOrthancImageCommand::SuccessMessage& message)
   {
     unsigned int quality = QUALITY_00;
@@ -470,6 +472,7 @@ namespace OrthancStone
   }
 
   void OrthancSeriesVolumeProgressiveLoader::LoadJpegSliceContent(
+    const Old::IObservable& origin,
     const GetOrthancWebViewerJpegCommand::SuccessMessage& message)
   {
     ORTHANC_ASSERT(progressiveQuality_, "INTERNAL ERROR: OrthancSeriesVolumeProgressiveLoader::LoadJpegSliceContent"

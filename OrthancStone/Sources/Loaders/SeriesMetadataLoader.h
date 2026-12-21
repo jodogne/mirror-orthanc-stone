@@ -55,7 +55,8 @@ namespace OrthancStone
     bool IsScheduledWithHigherPriority(const std::string& seriesInstanceUid,
                                        int priority) const;
 
-    void Handle(const DicomResourcesLoadedMessage& message);
+    void Handle(const Old::IObservable& origin,
+                const DicomResourcesLoadedMessage& message);
 
   public:
     class SuccessMessage : public IMessage

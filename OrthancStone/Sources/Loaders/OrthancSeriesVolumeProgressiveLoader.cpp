@@ -328,8 +328,6 @@ namespace OrthancStone
     {
       // loading is finished!
       volumeImageReadyInHighQuality_ = true;
-      BroadcastMessage(VolumeImageReadyInHighQuality(*this));
-
       Dispatch(*this, VolumeImageReadyInHighQuality(*this));
     }
   }
@@ -413,8 +411,6 @@ namespace OrthancStone
 
     slicesQuality_.resize(slicesCount, 0);
 
-    BroadcastMessage(DicomVolumeImage::GeometryReadyMessage(*volume_));
-
     Dispatch(*this, DicomVolumeImage::GeometryReadyMessage(*volume_));
 
 #if STONE_TIME_BLOCKING_OPS
@@ -453,8 +449,6 @@ namespace OrthancStone
       volume_->IncrementRevision();
       seriesGeometry_.IncrementSliceRevision(sliceIndex);
       slicesQuality_[sliceIndex] = quality;
-
-      BroadcastMessage(DicomVolumeImage::ContentUpdatedMessage(*volume_));
 
       Dispatch(*this, DicomVolumeImage::ContentUpdatedMessage(*volume_));
     }

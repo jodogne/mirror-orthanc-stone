@@ -53,7 +53,6 @@ namespace OrthancStone
   */
   class OrthancSeriesVolumeProgressiveLoader : 
     public Old::ObserverBase<OrthancSeriesVolumeProgressiveLoader>,
-    public Old::IObservable,
     public IVolumeSlicer,  // TODO Refactoring - Is this needed?
     public IGeometryProvider,
     public New::IObservable,

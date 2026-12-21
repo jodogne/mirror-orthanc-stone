@@ -135,8 +135,8 @@ namespace OrthancStone
         if (*it != NULL &&
             (*it)->GetExpirationTime() <= now)
         {
-          const SleepOracleCommand& command = dynamic_cast<const SleepOracleCommand&>((*it)->GetCallback().GetCommand()); // TODO Refactoring - Remove this
-          (*it)->GetCallback().NotifySuccess(new SleepOracleCommand::TimeoutMessage(command));
+          (*it)->GetCallback().NotifySuccess(new SleepOracleCommand::TimeoutMessage());
+
           delete *it;
           *it = NULL;
         }

@@ -477,18 +477,18 @@ namespace OrthancStone
 
   void DicomStructureSetLoader::SetStructuresUpdated()
   {
-    BroadcastMessage(DicomStructureSetUpdated(*this));
+    BroadcastMessage(DicomStructureSetUpdated());
 
-    Dispatch(*this, DicomStructureSetUpdated(*this));
+    Dispatch(*this, DicomStructureSetUpdated());
   }
 
   void DicomStructureSetLoader::SetStructuresReady()
   {
     ORTHANC_ASSERT(!structuresReady_);
     structuresReady_ = true;
-    BroadcastMessage(DicomStructureSetReady(*this));
+    BroadcastMessage(DicomStructureSetReady());
 
-    Dispatch(*this, DicomStructureSetReady(*this));
+    Dispatch(*this, DicomStructureSetReady());
   }
 
   bool DicomStructureSetLoader::AreStructuresReady() const

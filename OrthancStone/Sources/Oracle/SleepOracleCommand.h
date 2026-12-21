@@ -34,7 +34,7 @@ namespace OrthancStone
     unsigned int  milliseconds_;
 
   public:
-    ORTHANC_STONE_DEFINE_ORIGIN_MESSAGE(__FILE__, __LINE__, TimeoutMessage, SleepOracleCommand);
+    ORTHANC_STONE_DEFINE_NO_ORIGIN_MESSAGE(__FILE__, __LINE__, TimeoutMessage);
 
     explicit SleepOracleCommand(unsigned int milliseconds) : 
       milliseconds_(milliseconds)

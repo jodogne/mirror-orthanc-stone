@@ -152,6 +152,7 @@ add_executable(SingleFrameViewerWasm
   ../Common/SimpleViewerCore.cpp
   ../Common/VolumeViewerCore.cpp  # TODO Refactoring - Remove
   SingleFrameViewer/SingleFrameViewer.cpp
+  WebAssemblyStoneApplication.cpp
   )
 
 if (COMMAND DefineSourceBasenameForTarget)

@@ -32,20 +32,14 @@
 #  include "../../Common/VolumeViewerCore.h"
 #endif
 
-#include "../../../../OrthancStone/Sources/Platforms/WebAssembly/WebAssemblyCairoViewport.h"
-#include "../../../../OrthancStone/Sources/Platforms/WebAssembly/WebGLViewport.h"
-#include "../../../../OrthancStone/Sources/StoneApplication.h"
 #include "../../../../OrthancStone/Sources/StoneException.h"
 #include "../../../../OrthancStone/Sources/StoneInitialization.h"
+#include "../WebAssemblyStoneApplication.h"
 
 #include <Compatibility.h>  // For std::unique_ptr<>
 #include <Toolbox.h>
 
-#include <EmbeddedResources.h>  // For Orthanc::EmbeddedResources::UBUNTU_FONT
-
-
 #include <emscripten.h>
-#include <emscripten/html5.h>
 
 
 #define DISPATCH_JAVASCRIPT_EVENT(name)                         \
@@ -79,137 +73,7 @@
 
 
 
-namespace OrthancStone
-{
-  class SingleViewportWebAssemblyApplication : public StoneApplication
-  {
-  private:
-    class Controller : public WebAssemblyViewport::IController
-    {
-    private:
-      boost::shared_ptr<StoneApplication::Context>  context_;
-      boost::shared_ptr<IApplicationCore>           core_;
-      boost::shared_ptr<ViewportController>         controller_;
-
-    public:
-      Controller(const boost::shared_ptr<StoneApplication::Context>& context,
-                 const boost::shared_ptr<IApplicationCore>& core,
-                 const boost::shared_ptr<ViewportController>& controller) :
-        context_(context),
-        core_(core),
-        controller_(controller)
-      {
-        if (!context ||
-            !core ||
-            !controller)
-        {
-          throw Orthanc::OrthancException(Orthanc::ErrorCode_NullPointer);
-        }
-      }
-
-      virtual void Paint(ICompositor& compositor) ORTHANC_OVERRIDE
-      {
-        compositor.Refresh(controller_->GetScene());
-      }
-
-      virtual void FitContent(unsigned int canvasWidth,
-                              unsigned int canvasHeight) ORTHANC_OVERRIDE
-      {
-        controller_->GetScene().FitContent(canvasWidth, canvasHeight);
-      }
-
-      virtual void HandleMousePress(const PointerEvent& event) ORTHANC_OVERRIDE
-      {
-        controller_->HandleMousePress(event);
-      }
-
-      virtual void HandleMouseMove(const PointerEvent& event) ORTHANC_OVERRIDE
-      {
-        controller_->HandleMouseMove(event);
-      }
-
-      virtual void HandleMouseRelease(const PointerEvent& event) ORTHANC_OVERRIDE
-      {
-        controller_->HandleMouseRelease(event);
-      }
-
-      virtual void HandleMouseWheel(MouseWheelDirection direction,
-                                    bool fast) ORTHANC_OVERRIDE
-      {
-        std::unique_ptr<IEnvironment::ILock> environmentLock(context_->GetEnvironment().AcquireLock());
-        core_->HandleMouseWheel(*environmentLock, *controller_, direction, fast);
-      }
-
-      virtual void HandleKeyDown(char key) ORTHANC_OVERRIDE
-      {
-        std::unique_ptr<IEnvironment::ILock> environmentLock(context_->GetEnvironment().AcquireLock());
-        core_->HandleKeyDown(*environmentLock, *controller_, key);
-      }
-    };
-
-    boost::shared_ptr<IApplicationCore>     core_;
-    boost::shared_ptr<ViewportController>   controller_;
-
-  public:
-    SingleViewportWebAssemblyApplication(const Configuration& configuration,
-                                         const boost::shared_ptr<IApplicationCore>& core) :
-      StoneApplication(configuration),
-      core_(core)
-    {
-      if (!core)
-      {
-        throw Orthanc::OrthancException(Orthanc::ErrorCode_NullPointer);
-      }
-
-      Start();
-    }
-
-    void Setup(const std::string& canvasId,
-               bool useOpenGL)
-    {
-      if (controller_)
-      {
-        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
-      }
-      else
-      {
-        std::unique_ptr<IViewport> viewport;
-
-        if (useOpenGL)
-        {
-          viewport.reset(OrthancStone::WebGLViewport::Create(canvasId, true /* focusable */, true));
-        }
-        else
-        {
-          viewport.reset(OrthancStone::WebAssemblyCairoViewport::Create(canvasId, true /* focusable */, true));
-        }
-
-        std::string font;
-        Orthanc::EmbeddedResources::GetFileResource(font, Orthanc::EmbeddedResources::UBUNTU_FONT);
-
-        {
-          std::unique_ptr<IViewport::ILock> viewportLock(viewport->Lock());
-          viewportLock->GetCompositor().SetFont(0, font, 16, Orthanc::Encoding_Latin1);
-        }
-
-        controller_.reset(new ViewportController(viewport.release()));
-        dynamic_cast<WebAssemblyViewport&>(controller_->GetViewport()).AcquireController(new Controller(GetContext(), core_, controller_));
-
-        std::vector< boost::shared_ptr<ViewportController> > controllers;
-        controllers.push_back(controller_);
-        core_->CreateComponents(GetContext(), controllers);
-      }
-    }
-
-    const boost::shared_ptr<IApplicationCore>& GetCore() const
-    {
-      return core_;
-    }
-  };
-}
-
-
-static boost::shared_ptr<OrthancStone::SingleViewportWebAssemblyApplication> application_;
+static boost::shared_ptr<OrthancStone::WebAssemblyStoneApplication> application_;
 
 extern "C"
 {
@@ -243,7 +107,7 @@ extern "C"
       core.reset(new OrthancStone::VolumeViewerCore);
 #endif
 
-      application_.reset(new OrthancStone::SingleViewportWebAssemblyApplication(configuration, core));
+      application_.reset(new OrthancStone::WebAssemblyStoneApplication(configuration, core));
 
       DISPATCH_JAVASCRIPT_EVENT("WasmModuleInitialized");
     }
@@ -252,6 +116,7 @@ extern "C"
     return 0;
   }
   
+
   EMSCRIPTEN_KEEPALIVE
   void InitializeViewport(const char* canvasId)
   {

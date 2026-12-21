@@ -81,9 +81,6 @@ namespace OrthancStone
 
     void ClearQueue(Queue& queue);
 
-    void RemoveReceiverFromQueue(Queue& queue,
-                                 boost::shared_ptr<Old::IObserver> receiver);
-
     void CheckInvariants() const;
 
     void ModifyNumberOfActiveCommands(Priority priority,
@@ -154,12 +151,6 @@ namespace OrthancStone
     {
       return totalProcessed_;
     }
-
-    // Cancel the HTTP requests that are still pending in the queues,
-    // and that are associated with the given receiver. Note that the
-    // receiver might still receive answers to HTTP requests that were
-    // already submitted to the oracle.
-    void CancelRequests(boost::shared_ptr<Old::IObserver> receiver);
 
     void CancelAllRequests();
 

@@ -89,14 +89,6 @@ namespace OrthancStone
       return receiver_;
     }
   
-    bool IsSameReceiver(boost::shared_ptr<Old::IObserver> receiver) const
-    {
-      boost::shared_ptr<Old::IObserver> lock(receiver_.lock());
-
-      return (lock &&
-              lock.get() == receiver.get());
-    }
-
     IOracleCommand* WrapCommand(Priority priority)
     {
       if (command_.get() == NULL)
@@ -113,7 +105,6 @@ namespace OrthancStone
   };
 
 
-
   void OracleScheduler::ClearQueue(Queue& queue)
   {
     for (Queue::iterator it = queue.begin(); it != queue.end(); ++it)
@@ -125,37 +116,6 @@ namespace OrthancStone
     }
 
     queue.clear();
-  }
-
-  
-  void OracleScheduler::RemoveReceiverFromQueue(Queue& queue,
-                                                boost::shared_ptr<Old::IObserver> receiver)
-  {
-    if (!receiver)
-    {
-      throw Orthanc::OrthancException(Orthanc::ErrorCode_NullPointer);
-    }
-    
-    Queue tmp;
-  
-    for (Queue::iterator it = queue.begin(); it != queue.end(); ++it)
-    {
-      assert(it->second != NULL);
-
-      if (!(it->second->IsSameReceiver(receiver)))
-      {
-        // This promise is still active
-        tmp.insert(std::make_pair(it->first, it->second));
-      }
-      else
-      {
-        delete it->second;
-        
-        totalProcessed_ ++;
-      }
-    }
-
-    queue = tmp;
   }
 
   
@@ -466,14 +426,6 @@ namespace OrthancStone
   }
 
 
-  void OracleScheduler::CancelRequests(boost::shared_ptr<Old::IObserver> receiver)
-  {
-    RemoveReceiverFromQueue(standardPriorityQueue_, receiver);
-    RemoveReceiverFromQueue(highPriorityQueue_, receiver);
-    RemoveReceiverFromQueue(lowPriorityQueue_, receiver);
-  }
-
-  
   void OracleScheduler::CancelAllRequests()
   {      
     ClearQueue(standardPriorityQueue_);

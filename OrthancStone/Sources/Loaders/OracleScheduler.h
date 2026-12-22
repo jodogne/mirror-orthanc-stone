@@ -93,29 +93,22 @@ namespace OrthancStone
 
     void RemoveActiveCommand(const ReceiverPayload& payload);
 
-    void Handle(const GetOrthancImageCommand& command,
-                const GetOrthancImageCommand::SuccessMessage& message);
+    void Handle(const GetOrthancImageCommand::SuccessMessage& message);
 
-    void Handle(const GetOrthancWebViewerJpegCommand& command,
-                const GetOrthancWebViewerJpegCommand::SuccessMessage& message);
+    void Handle(const GetOrthancWebViewerJpegCommand::SuccessMessage& message);
 
-    void Handle(const HttpCommand& command,
-                const HttpCommand::SuccessMessage& message);
+    void Handle(const HttpCommand::SuccessMessage& message);
 
-    void Handle(const OrthancRestApiCommand& command,
-                const OrthancRestApiCommand::SuccessMessage& message);
+    void Handle(const OrthancRestApiCommand::SuccessMessage& message);
 
 #if ORTHANC_ENABLE_DCMTK == 1
     // Could be "ParseDicomFromFileCommand" or "ParseDicomFromWadoCommand"
-    void Handle(const OracleCommandBase& command,
-                const ParseDicomSuccessMessage& message);
+    void Handle(const ParseDicomSuccessMessage& message);
 #endif
 
-    void Handle(const ReadFileCommand& command,
-                const ReadFileCommand::SuccessMessage& message);
+    void Handle(const ReadFileCommand::SuccessMessage& message);
 
-    void Handle(const IOracleCommand& command,
-                const OracleCommandExceptionMessage& message);
+    void Handle(const OracleCommandExceptionMessage& message);
 
     OracleScheduler(StoneApplication::Context& application,
                     unsigned int maxHighPriority,

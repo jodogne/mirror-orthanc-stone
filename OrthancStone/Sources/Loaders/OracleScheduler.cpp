@@ -284,8 +284,7 @@ namespace OrthancStone
   }
 
   
-  void OracleScheduler::Handle(const GetOrthancImageCommand& command,
-                               const GetOrthancImageCommand::SuccessMessage& message)
+  void OracleScheduler::Handle(const GetOrthancImageCommand::SuccessMessage& message)
   {
     assert(message.HasCommandPayload());
     const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
@@ -299,8 +298,7 @@ namespace OrthancStone
   }
   
 
-  void OracleScheduler::Handle(const GetOrthancWebViewerJpegCommand& command,
-                               const GetOrthancWebViewerJpegCommand::SuccessMessage& message)
+  void OracleScheduler::Handle(const GetOrthancWebViewerJpegCommand::SuccessMessage& message)
   {
     assert(message.HasCommandPayload());
     const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
@@ -314,8 +312,7 @@ namespace OrthancStone
   }
 
   
-  void OracleScheduler::Handle(const HttpCommand& command,
-                               const HttpCommand::SuccessMessage& message)
+  void OracleScheduler::Handle(const HttpCommand::SuccessMessage& message)
   {
     assert(message.HasCommandPayload());
     const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
@@ -330,8 +327,7 @@ namespace OrthancStone
   }
 
   
-  void OracleScheduler::Handle(const OrthancRestApiCommand& command,
-                               const OrthancRestApiCommand::SuccessMessage& message)
+  void OracleScheduler::Handle(const OrthancRestApiCommand::SuccessMessage& message)
   {
     assert(message.HasCommandPayload());
     const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
@@ -347,8 +343,7 @@ namespace OrthancStone
 
   
 #if ORTHANC_ENABLE_DCMTK == 1
-  void OracleScheduler::Handle(const OracleCommandBase& command,
-                               const ParseDicomSuccessMessage& message)
+  void OracleScheduler::Handle(const ParseDicomSuccessMessage& message)
   {
     assert(message.HasCommandPayload());
     const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
@@ -363,8 +358,7 @@ namespace OrthancStone
 #endif
   
 
-  void OracleScheduler::Handle(const ReadFileCommand& command,
-                               const ReadFileCommand::SuccessMessage& message)
+  void OracleScheduler::Handle(const ReadFileCommand::SuccessMessage& message)
   {
     assert(message.HasCommandPayload());
     const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
@@ -377,8 +371,7 @@ namespace OrthancStone
   }
   
 
-  void OracleScheduler::Handle(const IOracleCommand& command,
-                               const OracleCommandExceptionMessage& message)
+  void OracleScheduler::Handle(const OracleCommandExceptionMessage& message)
   {
     assert(message.HasCommandPayload());
     const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
@@ -484,42 +477,35 @@ namespace OrthancStone
     switch (command.GetType())
     {
     case IOracleCommand::Type_GetOrthancImage:
-      Handle(dynamic_cast<const GetOrthancImageCommand&>(command),
-             dynamic_cast<const GetOrthancImageCommand::SuccessMessage&>(result));
+      Handle(dynamic_cast<const GetOrthancImageCommand::SuccessMessage&>(result));
       break;
 
     case IOracleCommand::Type_GetOrthancWebViewerJpeg:
-      Handle(dynamic_cast<const GetOrthancWebViewerJpegCommand&>(command),
-             dynamic_cast<const GetOrthancWebViewerJpegCommand::SuccessMessage&>(result));
+      Handle(dynamic_cast<const GetOrthancWebViewerJpegCommand::SuccessMessage&>(result));
       break;
 
     case IOracleCommand::Type_Http:
-      Handle(dynamic_cast<const HttpCommand&>(command),
-             dynamic_cast<const HttpCommand::SuccessMessage&>(result));
+      Handle(dynamic_cast<const HttpCommand::SuccessMessage&>(result));
       break;
 
     case IOracleCommand::Type_OrthancRestApi:
-      Handle(dynamic_cast<const OrthancRestApiCommand&>(command),
-             dynamic_cast<const OrthancRestApiCommand::SuccessMessage&>(result));
+      Handle(dynamic_cast<const OrthancRestApiCommand::SuccessMessage&>(result));
       break;
 
 #if ORTHANC_ENABLE_DCMTK == 1
     case IOracleCommand::Type_ParseDicomFromFile:
-      Handle(dynamic_cast<const ParseDicomFromFileCommand&>(command),
-             dynamic_cast<const ParseDicomSuccessMessage&>(result));
+      Handle(dynamic_cast<const ParseDicomSuccessMessage&>(result));
       break;
 #endif
 
 #if ORTHANC_ENABLE_DCMTK == 1
     case IOracleCommand::Type_ParseDicomFromWado:
-      Handle(dynamic_cast<const ParseDicomFromWadoCommand&>(command),
-             dynamic_cast<const ParseDicomSuccessMessage&>(result));
+      Handle(dynamic_cast<const ParseDicomSuccessMessage&>(result));
       break;
 #endif
 
     case IOracleCommand::Type_ReadFile:
-      Handle(dynamic_cast<const ReadFileCommand&>(command),
-             dynamic_cast<const ReadFileCommand::SuccessMessage&>(result));
+      Handle(dynamic_cast<const ReadFileCommand::SuccessMessage&>(result));
       break;
 
     default:
@@ -532,6 +518,6 @@ namespace OrthancStone
                                               const Orthanc::OrthancException& error)
   {
     OracleCommandExceptionMessage message(command, error);
-    Handle(command, message);
+    Handle(message);
   }
 }

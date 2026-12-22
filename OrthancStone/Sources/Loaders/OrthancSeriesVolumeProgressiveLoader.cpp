@@ -254,8 +254,8 @@ namespace OrthancStone
 
   static unsigned int GetSliceIndexPayload(const OracleMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    return dynamic_cast< const Orthanc::SingleValueObject<unsigned int>& >(message.GetOrigin().GetPayload()).GetValue();
+    assert(message.HasCommandPayload());
+    return dynamic_cast< const Orthanc::SingleValueObject<unsigned int>& >(message.GetCommandPayload()).GetValue();
   }
 
 

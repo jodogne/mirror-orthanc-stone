@@ -40,6 +40,21 @@ namespace OrthancStone
     {
     }
 
+    bool HasCommandPayload() const
+    {
+      return origin_.HasPayload();
+    }
+
+    Orthanc::IDynamicObject& GetCommandPayload() const
+    {
+      return origin_.GetPayload();
+    }
+
+    std::string GetCallerName() const
+    {
+      return origin_.GetCallerName();
+    }
+
     const IOracleCommand& GetOrigin() const
     {
       return origin_;

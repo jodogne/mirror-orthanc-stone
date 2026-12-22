@@ -237,14 +237,14 @@ namespace OrthancStone
   void SeriesFramesLoader::Handle(const Old::IObservable& origin,
                                   const ParseDicomSuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
+    assert(message.HasCommandPayload());
 
-    const Payload& payload = dynamic_cast<const Payload&>(message.GetOrigin().GetPayload());
+    const Payload& payload = dynamic_cast<const Payload&>(message.GetCommandPayload());
     if ((payload.GetSource().IsDicomDir() ||
          payload.GetSource().IsDicomWeb()) &&
         message.HasPixelData())
     {
-      HandleDicom(dynamic_cast<const Payload&>(message.GetOrigin().GetPayload()), message.GetDicom());
+      HandleDicom(dynamic_cast<const Payload&>(message.GetCommandPayload()), message.GetDicom());
     }
     else
     {
@@ -257,9 +257,9 @@ namespace OrthancStone
   void SeriesFramesLoader::Handle(const Old::IObservable& origin,
                                   const GetOrthancImageCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
+    assert(message.HasCommandPayload());
 
-    const Payload& payload = dynamic_cast<const Payload&>(message.GetOrigin().GetPayload());
+    const Payload& payload = dynamic_cast<const Payload&>(message.GetCommandPayload());
     assert(payload.GetSource().IsOrthanc());
 
     EmitMessage(payload, message.GetImage());
@@ -269,9 +269,9 @@ namespace OrthancStone
   void SeriesFramesLoader::Handle(const Old::IObservable& origin,
                                   const GetOrthancWebViewerJpegCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
+    assert(message.HasCommandPayload());
 
-    const Payload& payload = dynamic_cast<const Payload&>(message.GetOrigin().GetPayload());
+    const Payload& payload = dynamic_cast<const Payload&>(message.GetCommandPayload());
     assert(payload.GetSource().IsOrthanc());
 
     EmitMessage(payload, message.GetImage());
@@ -282,8 +282,8 @@ namespace OrthancStone
                                   const OrthancRestApiCommand::SuccessMessage& message)
   {
     // This is to handle "/rendered" in DICOMweb
-    assert(message.GetOrigin().HasPayload());
-    HandleDicomWebRendered(dynamic_cast<const Payload&>(message.GetOrigin().GetPayload()),
+    assert(message.HasCommandPayload());
+    HandleDicomWebRendered(dynamic_cast<const Payload&>(message.GetCommandPayload()),
                            message.GetAnswer(), message.GetAnswerHeaders());
   }
 
@@ -292,8 +292,8 @@ namespace OrthancStone
                                   const HttpCommand::SuccessMessage& message)
   {
     // This is to handle "/rendered" in DICOMweb
-    assert(message.GetOrigin().HasPayload());
-    HandleDicomWebRendered(dynamic_cast<const Payload&>(message.GetOrigin().GetPayload()),
+    assert(message.HasCommandPayload());
+    HandleDicomWebRendered(dynamic_cast<const Payload&>(message.GetCommandPayload()),
                            message.GetAnswer(), message.GetAnswerHeaders());
   }
 

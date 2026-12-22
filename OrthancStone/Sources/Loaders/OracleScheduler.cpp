@@ -287,8 +287,8 @@ namespace OrthancStone
   void OracleScheduler::Handle(const GetOrthancImageCommand& command,
                                const GetOrthancImageCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetOrigin().GetPayload());
+    assert(message.HasCommandPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
     
     RemoveActiveCommand(payload);
 
@@ -302,8 +302,8 @@ namespace OrthancStone
   void OracleScheduler::Handle(const GetOrthancWebViewerJpegCommand& command,
                                const GetOrthancWebViewerJpegCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetOrigin().GetPayload());
+    assert(message.HasCommandPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
     
     RemoveActiveCommand(payload);
 
@@ -317,8 +317,8 @@ namespace OrthancStone
   void OracleScheduler::Handle(const HttpCommand& command,
                                const HttpCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetOrigin().GetPayload());
+    assert(message.HasCommandPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
     
     RemoveActiveCommand(payload);
 
@@ -333,8 +333,8 @@ namespace OrthancStone
   void OracleScheduler::Handle(const OrthancRestApiCommand& command,
                                const OrthancRestApiCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetOrigin().GetPayload());
+    assert(message.HasCommandPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
     
     RemoveActiveCommand(payload);
 
@@ -350,8 +350,8 @@ namespace OrthancStone
   void OracleScheduler::Handle(const OracleCommandBase& command,
                                const ParseDicomSuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetOrigin().GetPayload());
+    assert(message.HasCommandPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
     
     RemoveActiveCommand(payload);
 
@@ -366,8 +366,8 @@ namespace OrthancStone
   void OracleScheduler::Handle(const ReadFileCommand& command,
                                const ReadFileCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetOrigin().GetPayload());
+    assert(message.HasCommandPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
     
     RemoveActiveCommand(payload);
 

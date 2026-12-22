@@ -464,24 +464,24 @@ namespace OrthancStone
   void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
                                       const HttpCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    dynamic_cast<Handler&>(message.GetOrigin().GetPayload()).HandleSuccess(message.GetAnswer(), message.GetAnswerHeaders());
+    assert(message.HasCommandPayload());
+    dynamic_cast<Handler&>(message.GetCommandPayload()).HandleSuccess(message.GetAnswer(), message.GetAnswerHeaders());
   }
 
 
   void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
                                       const OrthancRestApiCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    dynamic_cast<Handler&>(message.GetOrigin().GetPayload()).HandleSuccess(message.GetAnswer(), message.GetAnswerHeaders());
+    assert(message.HasCommandPayload());
+    dynamic_cast<Handler&>(message.GetCommandPayload()).HandleSuccess(message.GetAnswer(), message.GetAnswerHeaders());
   }
 
 
   void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
                                       const GetOrthancImageCommand::SuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
-    const ThumbnailInformation& info = dynamic_cast<ThumbnailInformation&>(message.GetOrigin().GetPayload());
+    assert(message.HasCommandPayload());
+    const ThumbnailInformation& info = dynamic_cast<ThumbnailInformation&>(message.GetCommandPayload());
 
     std::unique_ptr<Orthanc::ImageAccessor> resized(Orthanc::ImageProcessing::FitSize(message.GetImage(), width_, height_));
 
@@ -499,7 +499,7 @@ namespace OrthancStone
   void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
                                       const ParseDicomSuccessMessage& message)
   {
-    assert(message.GetOrigin().HasPayload());
+    assert(message.HasCommandPayload());
     const ParseDicomFromWadoCommand& origin2 =
       dynamic_cast<const ParseDicomFromWadoCommand&>(message.GetOrigin());
     const ThumbnailInformation& info = dynamic_cast<ThumbnailInformation&>(origin2.GetPayload());

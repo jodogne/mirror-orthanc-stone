@@ -132,7 +132,7 @@ namespace OrthancStone
                                                   const OracleCommandExceptionMessage& message)
   {
     LOG(ERROR) << "LoaderStateMachine::HandleExceptionMessage: error in the state machine, stopping all processing. Caller: "
-      << message.GetOrigin().GetCallerName();
+      << message.GetCallerName();
     LOG(ERROR) << "Error: " << message.GetException().What() << " Details: " <<
       message.GetException().GetDetails();
     Clear();
@@ -149,13 +149,13 @@ namespace OrthancStone
       activeCommands_--;
       try
       {
-        dynamic_cast<State&>(message.GetOrigin().GetPayload()).Handle(message);
+        dynamic_cast<State&>(message.GetCommandPayload()).Handle(message);
         Step();
       }
       catch (Orthanc::OrthancException& e)
       {
         LOG(ERROR) << "Error in the state machine, stopping all processing. Caller: " <<
-          message.GetOrigin().GetCallerName() << ". Error: " << e.What() << " Details: " << e.GetDetails();
+          message.GetCallerName() << ". Error: " << e.What() << " Details: " << e.GetDetails();
         Clear();
       }
     }

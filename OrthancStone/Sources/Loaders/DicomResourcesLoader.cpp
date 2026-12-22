@@ -505,9 +505,9 @@ namespace OrthancStone
   void DicomResourcesLoader::Handle(const Old::IObservable& origin,
                                     const HttpCommand::SuccessMessage& message)
   {
-    if (message.GetOrigin().HasPayload())
+    if (message.HasCommandPayload())
     {
-      dynamic_cast<StringHandler&>(message.GetOrigin().GetPayload()).HandleString(message.GetAnswer());
+      dynamic_cast<StringHandler&>(message.GetCommandPayload()).HandleString(message.GetAnswer());
     }
   }
 
@@ -515,9 +515,9 @@ namespace OrthancStone
   void DicomResourcesLoader::Handle(const Old::IObservable& origin,
                                     const OrthancRestApiCommand::SuccessMessage& message)
   {
-    if (message.GetOrigin().HasPayload())
+    if (message.HasCommandPayload())
     {
-      dynamic_cast<StringHandler&>(message.GetOrigin().GetPayload()).HandleString(message.GetAnswer());
+      dynamic_cast<StringHandler&>(message.GetCommandPayload()).HandleString(message.GetAnswer());
     }
   }
 
@@ -525,9 +525,9 @@ namespace OrthancStone
   void DicomResourcesLoader::Handle(const Old::IObservable& origin,
                                     const ReadFileCommand::SuccessMessage& message)
   {
-    if (message.GetOrigin().HasPayload())
+    if (message.HasCommandPayload())
     {
-      dynamic_cast<StringHandler&>(message.GetOrigin().GetPayload()).HandleString(message.GetContent());
+      dynamic_cast<StringHandler&>(message.GetCommandPayload()).HandleString(message.GetContent());
     }
   }
 
@@ -536,9 +536,9 @@ namespace OrthancStone
   void DicomResourcesLoader::Handle(const Old::IObservable& origin,
                                     const ParseDicomSuccessMessage& message)
   {
-    if (message.GetOrigin().HasPayload())
+    if (message.HasCommandPayload())
     {
-      Handler& handler = dynamic_cast<Handler&>(message.GetOrigin().GetPayload());
+      Handler& handler = dynamic_cast<Handler&>(message.GetCommandPayload());
 
       std::set<Orthanc::DicomTag> ignoreTagLength;
       ignoreTagLength.insert(Orthanc::DICOM_TAG_GRID_FRAME_OFFSET_VECTOR);  // Needed for RT-DOSE

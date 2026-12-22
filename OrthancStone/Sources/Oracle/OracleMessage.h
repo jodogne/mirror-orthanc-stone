@@ -23,29 +23,24 @@
 
 #pragma once
 
+#include "IOracleCommand.h"
 #include "../Messages/IMessage.h"
 
 
 namespace OrthancStone
 {
-  /**
-   * Simple message implementation when no payload is needed but the
-   * origin is required. Sample usage:
-   * typedef OracleMessage<OrthancSlicesLoader> SliceGeometryErrorMessage;
-   **/
-  template <typename TOrigin>
   class OracleMessage : public IMessage
   {
   private:
-    const TOrigin&  origin_;
+    const IOracleCommand&  origin_;
 
   public:
-    explicit OracleMessage(const TOrigin& origin) :
+    explicit OracleMessage(const IOracleCommand& origin) :
       origin_(origin)
     {
     }
 
-    const TOrigin& GetOrigin() const
+    const IOracleCommand& GetOrigin() const
     {
       return origin_;
     }

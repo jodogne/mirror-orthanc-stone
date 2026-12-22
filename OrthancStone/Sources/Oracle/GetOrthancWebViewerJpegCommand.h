@@ -38,7 +38,7 @@ namespace OrthancStone
   public:
     typedef std::map<std::string, std::string>  HttpHeaders;
 
-    class SuccessMessage : public OracleMessage<GetOrthancWebViewerJpegCommand>
+    class SuccessMessage : public OracleMessage
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
       

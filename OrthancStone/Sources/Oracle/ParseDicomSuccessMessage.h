@@ -50,7 +50,7 @@ namespace OrthancStone
 {
   class DicomSource;
   
-  class ParseDicomSuccessMessage : public OracleMessage<OracleCommandBase>
+  class ParseDicomSuccessMessage : public OracleMessage
   {
     ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
     

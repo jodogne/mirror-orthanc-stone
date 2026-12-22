@@ -32,7 +32,7 @@ namespace OrthancStone
   class ReadFileCommand : public OracleCommandBase
   {
   public:
-    class SuccessMessage : public OracleMessage<ReadFileCommand>
+    class SuccessMessage : public OracleMessage
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
       

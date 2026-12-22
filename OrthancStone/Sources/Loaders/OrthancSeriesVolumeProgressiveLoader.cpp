@@ -252,10 +252,10 @@ namespace OrthancStone
   }
 
 
-  static unsigned int GetSliceIndexPayload(const OracleCommandBase& command)
+  static unsigned int GetSliceIndexPayload(const OracleMessage& message)
   {
-    assert(command.HasPayload());
-    return dynamic_cast< const Orthanc::SingleValueObject<unsigned int>& >(command.GetPayload()).GetValue();
+    assert(message.GetOrigin().HasPayload());
+    return dynamic_cast< const Orthanc::SingleValueObject<unsigned int>& >(message.GetOrigin().GetPayload()).GetValue();
   }
 
 
@@ -466,9 +466,7 @@ namespace OrthancStone
     if (progressiveQuality_)
       quality = QUALITY_02;
 
-    SetSliceContent(GetSliceIndexPayload(message.GetOrigin()), 
-                                         message.GetImage(),
-                                         quality);
+    SetSliceContent(GetSliceIndexPayload(message), message.GetImage(), quality);
   }
 
   void OrthancSeriesVolumeProgressiveLoader::LoadJpegSliceContent(
@@ -495,7 +493,7 @@ namespace OrthancStone
         throw Orthanc::OrthancException(Orthanc::ErrorCode_InternalError);
     }
       
-    SetSliceContent(GetSliceIndexPayload(message.GetOrigin()), message.GetImage(), quality);
+    SetSliceContent(GetSliceIndexPayload(message), message.GetImage(), quality);
   }
 
 

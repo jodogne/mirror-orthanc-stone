@@ -30,7 +30,7 @@
 
 namespace OrthancStone
 {
-  class OracleCommandExceptionMessage : public OracleMessage<IOracleCommand>
+  class OracleCommandExceptionMessage : public OracleMessage
   {
     ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 

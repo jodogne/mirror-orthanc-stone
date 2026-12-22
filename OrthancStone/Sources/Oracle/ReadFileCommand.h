@@ -71,11 +71,6 @@ namespace OrthancStone
       return Type_ReadFile;
     }
 
-    virtual IOracleCommand* Clone() const ORTHANC_OVERRIDE
-    {
-      return new ReadFileCommand(path_);
-    }
-
     const std::string& GetPath() const
     {
       return path_;

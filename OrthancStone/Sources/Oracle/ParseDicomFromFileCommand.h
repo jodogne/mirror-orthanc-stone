@@ -70,11 +70,6 @@ namespace OrthancStone
       return Type_ParseDicomFromFile;
     }
 
-    virtual IOracleCommand* Clone() const ORTHANC_OVERRIDE
-    {
-      return new ParseDicomFromFileCommand(*this);
-    }
-
     const DicomSource& GetSource() const
     {
       return source_;

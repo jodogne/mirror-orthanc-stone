@@ -53,8 +53,6 @@ namespace OrthancStone
       return Type_ParseDicomFromWado;
     }
 
-    virtual IOracleCommand* Clone() const ORTHANC_OVERRIDE;
-
     const DicomSource& GetSource() const
     {
       return source_;

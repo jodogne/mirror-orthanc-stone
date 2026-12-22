@@ -53,8 +53,5 @@ namespace OrthancStone
     virtual bool HasPayload() const = 0;
 
     virtual Orthanc::IDynamicObject& GetPayload() const = 0;
-
-    // This only clones the command, *not* its possibly associated payload
-    virtual IOracleCommand* Clone() const = 0;  // TODO Refactoring - Remove
   };
 }

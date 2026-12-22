@@ -92,11 +92,6 @@ namespace OrthancStone
       return Type_GetOrthancWebViewerJpeg;
     }
 
-    virtual IOracleCommand* Clone() const ORTHANC_OVERRIDE
-    {
-      return new GetOrthancWebViewerJpegCommand(*this);
-    }
-
     void SetExpectedPixelFormat(Orthanc::PixelFormat format)
     {
       expectedFormat_ = format;

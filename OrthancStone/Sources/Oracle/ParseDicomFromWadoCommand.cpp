@@ -53,13 +53,6 @@ namespace OrthancStone
   }
 
   
-  IOracleCommand* ParseDicomFromWadoCommand::Clone() const
-  {
-    assert(restCommand_.get() != NULL);
-    return new ParseDicomFromWadoCommand(source_, sopInstanceUid_, transcode_, transferSyntax_, restCommand_->Clone());
-  }
-
-
   Orthanc::DicomTransferSyntax ParseDicomFromWadoCommand::GetTranscodeTransferSyntax() const
   {
     if (transcode_)

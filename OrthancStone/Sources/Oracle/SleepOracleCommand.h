@@ -46,11 +46,6 @@ namespace OrthancStone
       return Type_Sleep;
     }
 
-    virtual IOracleCommand* Clone() const ORTHANC_OVERRIDE
-    {
-      return new SleepOracleCommand(milliseconds_);
-    }
-
     unsigned int GetDelay() const
     {
       return milliseconds_;

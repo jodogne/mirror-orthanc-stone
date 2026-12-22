@@ -105,11 +105,6 @@ namespace OrthancStone
       return Type_Http;
     }
 
-    virtual IOracleCommand* Clone() const ORTHANC_OVERRIDE
-    {
-      return new HttpCommand(*this);
-    }
-
     void SetMethod(Orthanc::HttpMethod method)
     {
       method_ = method;

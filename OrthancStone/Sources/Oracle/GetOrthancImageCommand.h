@@ -91,11 +91,6 @@ namespace OrthancStone
       return Type_GetOrthancImage;
     }
 
-    virtual IOracleCommand* Clone() const ORTHANC_OVERRIDE
-    {
-      return new GetOrthancImageCommand(*this);
-    }
-
     void SetExpectedPixelFormat(Orthanc::PixelFormat format);
 
     void SetUri(const std::string& uri)

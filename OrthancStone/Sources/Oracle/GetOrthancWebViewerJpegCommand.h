@@ -43,11 +43,13 @@ namespace OrthancStone
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
       
     private:
-      boost::shared_ptr<Orthanc::ImageAccessor>  image_;
+      boost::shared_ptr<Orthanc::ImageAccessor>  image_;  // TODO Refactoring - shared_ptr<> required?
+      unsigned int                               quality_;
 
     public:
       SuccessMessage(const GetOrthancWebViewerJpegCommand& command,
-                     const boost::shared_ptr<Orthanc::ImageAccessor>& image);
+                     const boost::shared_ptr<Orthanc::ImageAccessor>& image,
+                     unsigned int quality);
 
       const Orthanc::ImageAccessor& GetImage() const
       {
@@ -57,6 +59,11 @@ namespace OrthancStone
       const boost::shared_ptr<Orthanc::ImageAccessor>& GetSharedImage() const
       {
         return image_;
+      }
+
+      unsigned int GetQuality() const
+      {
+        return quality_;
       }
     };
 

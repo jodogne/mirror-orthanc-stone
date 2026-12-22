@@ -36,9 +36,11 @@
 namespace OrthancStone
 {
   GetOrthancWebViewerJpegCommand::SuccessMessage::SuccessMessage(const GetOrthancWebViewerJpegCommand& command,
-                                                                 const boost::shared_ptr<Orthanc::ImageAccessor>& image) :
+                                                                 const boost::shared_ptr<Orthanc::ImageAccessor>& image,
+                                                                 unsigned int quality) :
     OracleMessage(command),
-    image_(image)
+    image_(image),
+    quality_(quality)
   {
     if (!image)
     {
@@ -145,7 +147,7 @@ namespace OrthancStone
       }
       else
       {
-        callback.NotifySuccess(new SuccessMessage(*this, reader));
+        callback.NotifySuccess(new SuccessMessage(*this, reader, quality_));
         return;
       }
     }
@@ -163,7 +165,7 @@ namespace OrthancStone
       }
       else
       {
-        callback.NotifySuccess(new SuccessMessage(*this, reader));
+        callback.NotifySuccess(new SuccessMessage(*this, reader, quality_));
         return;
       }
     }
@@ -205,6 +207,6 @@ namespace OrthancStone
       Orthanc::ImageProcessing::ShiftScale(*image, offset, scaling, true);
     }
 
-    callback.NotifySuccess(new SuccessMessage(*this, image));
+    callback.NotifySuccess(new SuccessMessage(*this, image, quality_));
   }
 }

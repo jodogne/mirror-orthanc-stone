@@ -309,7 +309,7 @@ namespace OrthancStone
 
     GetOrthancWebViewerJpegCommand::SuccessMessage bis(
       dynamic_cast<const GetOrthancWebViewerJpegCommand&>(payload.GetOriginalCommand()),
-      message.GetSharedImage());
+      message.GetSharedImage(), message.GetQuality());
     application_.EmitMessage(payload.GetOriginalReceiver(), bis);
   }
 

@@ -35,12 +35,14 @@ namespace OrthancStone
     ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 
   private:
+    IOracleCommand::Type       type_;
     Orthanc::OrthancException  exception_;
 
   public:
     OracleCommandExceptionMessage(const IOracleCommand& command,
                                   const Orthanc::ErrorCode& error) :
       OracleMessage(command),
+      type_(command.GetType()),
       exception_(error)
     {
     }
@@ -48,8 +50,14 @@ namespace OrthancStone
     OracleCommandExceptionMessage(const IOracleCommand& command,
                                   const Orthanc::OrthancException& exception) :
       OracleMessage(command),
+      type_(command.GetType()),
       exception_(exception)
     {
+    }
+
+    IOracleCommand::Type GetCommandType() const
+    {
+      return type_;
     }
 
     const Orthanc::OrthancException& GetException() const

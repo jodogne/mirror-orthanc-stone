@@ -231,6 +231,7 @@ namespace OrthancStone
     DicomSource  source_;
     std::string  studyInstanceUid_;
     std::string  seriesInstanceUid_;
+    std::string  sopInstanceUid_;  // Only used with ParseDicomFromWadoCommand::Create()
 
   public:
     ThumbnailInformation(const DicomSource& source,
@@ -255,6 +256,35 @@ namespace OrthancStone
     const std::string& GetSeriesInstanceUid() const
     {
       return seriesInstanceUid_;
+    }
+
+    void SetSopInstanceUid(const std::string& sopInstanceUid)
+    {
+      if (sopInstanceUid.empty())
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_ParameterOutOfRange);
+      }
+      else
+      {
+        sopInstanceUid_ = sopInstanceUid;
+      }
+    }
+
+    bool HasSopInstanceUid() const
+    {
+      return !sopInstanceUid_.empty();
+    }
+
+    const std::string& GetSopInstanceUid() const
+    {
+      if (sopInstanceUid_.empty())
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
+      }
+      else
+      {
+        return sopInstanceUid_;
+      }
     }
   };
 
@@ -424,11 +454,15 @@ namespace OrthancStone
             else
             {
 #if ORTHANC_ENABLE_DCMTK == 1
+              std::unique_ptr<ThumbnailInformation> info(
+                new ThumbnailInformation(GetSource(), GetStudyInstanceUid(), GetSeriesInstanceUid()));
+
+              info->SetSopInstanceUid(sopInstanceUid);
+
               command.reset(ParseDicomFromWadoCommand::Create(
                               GetSource(), GetStudyInstanceUid(), GetSeriesInstanceUid(), sopInstanceUid, false,
                               Orthanc::DicomTransferSyntax_LittleEndianExplicit /* useless, as no transcoding */,
-                              new ThumbnailInformation(
-                                GetSource(), GetStudyInstanceUid(), GetSeriesInstanceUid())));
+                              info.release()));
 #else
               throw Orthanc::OrthancException(Orthanc::ErrorCode_NotImplemented,
                                               "Stone of Orthanc was built without support to decode DICOM images");
@@ -500,15 +534,18 @@ namespace OrthancStone
                                       const ParseDicomSuccessMessage& message)
   {
     assert(message.HasCommandPayload());
-    const ParseDicomFromWadoCommand& origin2 =
-      dynamic_cast<const ParseDicomFromWadoCommand&>(message.GetOrigin());
-    const ThumbnailInformation& info = dynamic_cast<ThumbnailInformation&>(origin2.GetPayload());
+    const ThumbnailInformation& info = dynamic_cast<ThumbnailInformation&>(message.GetCommandPayload());
+
+    if (!info.HasSopInstanceUid())
+    {
+      throw Orthanc::OrthancException(Orthanc::ErrorCode_InternalError);
+    }
 
     Orthanc::DicomTransferSyntax transferSyntax;
     if (!message.GetDicom().LookupTransferSyntax(transferSyntax))
     {      
       throw Orthanc::OrthancException(Orthanc::ErrorCode_BadFileFormat,
-                                      "DICOM instance without a transfer syntax: " + origin2.GetSopInstanceUid());
+                                      "DICOM instance without a transfer syntax: " + info.GetSopInstanceUid());
     }
     else if (!ImageToolbox::IsDecodingSupported(transferSyntax))
     {
@@ -516,10 +553,10 @@ namespace OrthancStone
                 << "as I don't support this transfer syntax: " << Orthanc::GetTransferSyntaxUid(transferSyntax);
 
       Schedule(ParseDicomFromWadoCommand::Create(
-                 origin2.GetSource(), info.GetStudyInstanceUid(), info.GetSeriesInstanceUid(),
-                 origin2.GetSopInstanceUid(), true, Orthanc::DicomTransferSyntax_LittleEndianExplicit,
+                 message.GetSource(), info.GetStudyInstanceUid(), info.GetSeriesInstanceUid(),
+                 info.GetSopInstanceUid(), true, Orthanc::DicomTransferSyntax_LittleEndianExplicit,
                  new ThumbnailInformation(
-                   origin2.GetSource(), info.GetStudyInstanceUid(), info.GetSeriesInstanceUid())));
+                   message.GetSource(), info.GetStudyInstanceUid(), info.GetSeriesInstanceUid())));
     }
     else
     {

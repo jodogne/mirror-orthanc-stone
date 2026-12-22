@@ -1023,7 +1023,7 @@ private:
   void Handle(const OrthancStone::Old::IObservable& origin,
               const OrthancStone::ParseDicomSuccessMessage& message)
   {
-    const InstanceInfo& info = dynamic_cast<const InstanceInfo&>(message.GetOrigin().GetPayload());
+    const InstanceInfo& info = dynamic_cast<const InstanceInfo&>(message.GetCommandPayload());
 
     if (observer_.get() != NULL)
     {
@@ -1123,7 +1123,7 @@ private:
     {
       const std::string& virtualSeriesId =
         dynamic_cast<const Orthanc::SingleValueObject<std::string>&>(
-          message.GetOrigin().GetPayload()).GetValue();
+          message.GetCommandPayload()).GetValue();
       observer_->SignalVirtualSeriesThumbnailLoaded(virtualSeriesId, message.GetAnswer());
     }
   }
@@ -3406,13 +3406,13 @@ private:
   void Handle(const OrthancStone::Old::IObservable& origin,
               const OrthancStone::HttpCommand::SuccessMessage& message)
   {
-    dynamic_cast<const ICommand&>(message.GetOrigin().GetPayload()).Handle(origin, message);
+    dynamic_cast<const ICommand&>(message.GetCommandPayload()).Handle(origin, message);
   }
 
   void Handle(const OrthancStone::Old::IObservable& origin,
               const OrthancStone::ParseDicomSuccessMessage& message)
   {
-    dynamic_cast<const ICommand&>(message.GetOrigin().GetPayload()).Handle(origin, message);
+    dynamic_cast<const ICommand&>(message.GetCommandPayload()).Handle(origin, message);
   }
 
 

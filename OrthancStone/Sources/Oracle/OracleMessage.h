@@ -54,10 +54,5 @@ namespace OrthancStone
     {
       return origin_.GetCallerName();
     }
-
-    const IOracleCommand& GetOrigin() const
-    {
-      return origin_;
-    }
   };
 }

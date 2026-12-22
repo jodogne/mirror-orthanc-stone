@@ -478,8 +478,8 @@ namespace OrthancStone
 
     LOG(TRACE) << "OrthancSeriesVolumeProgressiveLoader::LoadJpegSliceContent";
     unsigned int quality;
-      
-    switch (dynamic_cast<const GetOrthancWebViewerJpegCommand&>(message.GetOrigin()).GetQuality())
+
+    switch (message.GetQuality())
     {
       case 50:
         quality = QUALITY_00;

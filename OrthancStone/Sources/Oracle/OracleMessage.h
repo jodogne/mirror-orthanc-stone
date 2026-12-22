@@ -40,6 +40,11 @@ namespace OrthancStone
     {
     }
 
+    IOracleCommand::Type GetCommandType() const
+    {
+      return origin_.GetType();
+    }
+
     bool HasCommandPayload() const
     {
       return origin_.HasPayload();

@@ -572,20 +572,19 @@ namespace OrthancStone
   void SeriesThumbnailsLoader::Handle(const Old::IObservable& origin,
                                       const OracleCommandExceptionMessage& message)
   {
-    const OracleCommandBase& command = dynamic_cast<const OracleCommandBase&>(message.GetOrigin());
-    assert(command.HasPayload());
+    assert(message.HasCommandPayload());
 
-    if (command.GetType() == IOracleCommand::Type_GetOrthancImage)
+    if (message.GetCommandType() == IOracleCommand::Type_GetOrthancImage)
     {
       // This is presumably a HTTP status 301 (Moved permanently)
       // because of an unsupported DICOM file in "/preview"
-      const ThumbnailInformation& info = dynamic_cast<const ThumbnailInformation&>(command.GetPayload());
+      const ThumbnailInformation& info = dynamic_cast<const ThumbnailInformation&>(message.GetCommandPayload());
       AcquireThumbnail(info.GetDicomSource(), info.GetStudyInstanceUid(),
                        info.GetSeriesInstanceUid(), new Thumbnail(SeriesThumbnailType_Unsupported));
     }
     else
     {
-      dynamic_cast<Handler&>(command.GetPayload()).HandleError();
+      dynamic_cast<Handler&>(message.GetCommandPayload()).HandleError();
     }
   }
 

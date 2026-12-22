@@ -38,7 +38,7 @@ namespace OrthancStone
 
   public:
     ReceiverPayload(Priority priority,
-                    boost::weak_ptr<Old::IObserver> receiver) :
+                    const boost::weak_ptr<Old::IObserver>& receiver) :
       priority_(priority),
       receiver_(receiver)
     {
@@ -99,23 +99,21 @@ namespace OrthancStone
     std::unique_ptr<OracleCommandBase>  command_;
 
   public:
-    ScheduledCommand(boost::shared_ptr<Old::IObserver> receiver,
+    ScheduledCommand(const boost::shared_ptr<Old::IObserver>& receiver,
                      OracleCommandBase* command) :
       receiver_(receiver),
       command_(command)
     {
-      if (command == NULL)
+      if (!receiver ||
+          command == NULL)
       {
         throw Orthanc::OrthancException(Orthanc::ErrorCode_NullPointer);
       }
     }
 
-    boost::weak_ptr<Old::IObserver> GetReceiver()
-    {
-      return receiver_;
-    }
-  
-    IOracleCommand* WrapCommand(Priority priority)
+    bool SubmitToOracle(StoneApplication::Context& application,
+                        Priority priority,
+                        const boost::shared_ptr<OracleScheduler>& scheduler)
     {
       if (command_.get() == NULL)
       {
@@ -123,16 +121,31 @@ namespace OrthancStone
       }
       else
       {
-        std::unique_ptr<ReceiverPayload> payload(new ReceiverPayload(priority, receiver_));
-        payload->SetCallerName(command_->GetCallerName());
+        /**
+         * Only schedule the command for execution in the oracle, if its
+         * receiver is still alive.
+         **/
+        boost::shared_ptr<Old::IObserver> observer(receiver_.lock());
 
-        if (command_->HasPayload())
+        if (observer)
         {
-          payload->AcquireCommandPayload(command_->ReleasePayload());
-        }
+          std::unique_ptr<ReceiverPayload> payload(new ReceiverPayload(priority, receiver_));
+          payload->SetCallerName(command_->GetCallerName());
 
-        command_->AcquirePayload(payload.release());
-        return command_.release();
+          if (command_->HasPayload())
+          {
+            payload->AcquireCommandPayload(command_->ReleasePayload());
+          }
+
+          command_->AcquirePayload(payload.release());
+
+          application.GetOracle().Submit(application.GetEnvironment(), scheduler, command_.release());
+          return true;
+        }
+        else
+        {
+          return false;
+        }
       }
     }
   };
@@ -226,15 +239,13 @@ namespace OrthancStone
 
     if (command.get() != NULL)
     {
-      /**
-       * Only schedule the command for execution in the oracle, if its
-       * receiver has not been destroyed yet.
-       **/
-      boost::shared_ptr<Old::IObserver> observer(command->GetReceiver().lock());
-      if (observer)
+      if (command->SubmitToOracle(application_, priority, shared_from_this()))
       {
         ModifyNumberOfActiveCommands(priority, 1);
-        application_.GetOracle().Submit(application_.GetEnvironment(), shared_from_this(), command->WrapCommand(priority));
+      }
+      else
+      {
+        // The receiver was destroyed, nothing was submitted to the oracle
       }
     }
     else
@@ -366,24 +377,27 @@ namespace OrthancStone
   }
 
 
-  void OracleScheduler::Schedule(boost::shared_ptr<Old::IObserver> receiver,
-                                 int priority,
-                                 IOracleCommand* command /* Takes ownership */)
+  static void CheckCommand(const IOracleCommand& command)
   {
-    std::unique_ptr<ScheduledCommand> pending(new ScheduledCommand(receiver, dynamic_cast<OracleCommandBase*>(command)));
-
     /**
      * Safeguard to remember that a new "Handle()" method and a call
      * to "scheduler->HandleSuccessFromOracle()" must be implemented
      * for each possible oracle command.
      **/
-    assert(command->GetType() == IOracleCommand::Type_GetOrthancImage ||
-           command->GetType() == IOracleCommand::Type_GetOrthancWebViewerJpeg ||
-           command->GetType() == IOracleCommand::Type_Http ||
-           command->GetType() == IOracleCommand::Type_OrthancRestApi ||
-           command->GetType() == IOracleCommand::Type_ParseDicomFromFile ||
-           command->GetType() == IOracleCommand::Type_ParseDicomFromWado ||
-           command->GetType() == IOracleCommand::Type_ReadFile);
+    assert(command.GetType() == IOracleCommand::Type_GetOrthancImage ||
+           command.GetType() == IOracleCommand::Type_GetOrthancWebViewerJpeg ||
+           command.GetType() == IOracleCommand::Type_Http ||
+           command.GetType() == IOracleCommand::Type_OrthancRestApi ||
+           command.GetType() == IOracleCommand::Type_ParseDicomFromFile ||
+           command.GetType() == IOracleCommand::Type_ParseDicomFromWado ||
+           command.GetType() == IOracleCommand::Type_ReadFile);
+  }
+
+
+  void OracleScheduler::ScheduleInternal(int priority,
+                                         ScheduledCommand* command)
+  {
+    std::unique_ptr<ScheduledCommand> pending(command);
 
     if (priority <= PRIORITY_HIGH)
     {
@@ -401,6 +415,15 @@ namespace OrthancStone
     totalScheduled_ ++;
 
     SpawnCommands();
+  }
+
+
+  void OracleScheduler::Schedule(const boost::shared_ptr<Old::IObserver>& receiver,
+                                 int priority,
+                                 IOracleCommand* command /* Takes ownership */)
+  {
+    CheckCommand(*command);
+    ScheduleInternal(priority, new ScheduledCommand(receiver, dynamic_cast<OracleCommandBase*>(command)));
   }
 
 

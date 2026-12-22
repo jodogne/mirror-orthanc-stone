@@ -93,6 +93,9 @@ namespace OrthancStone
 
     void RemoveActiveCommand(const ReceiverPayload& payload);
 
+    void ScheduleInternal(int priority,
+                          ScheduledCommand* command);
+
     OracleScheduler(StoneApplication::Context& application,
                     unsigned int maxHighPriority,
                     unsigned int maxStandardPriority,
@@ -138,7 +141,7 @@ namespace OrthancStone
 
     void CancelAllRequests();
 
-    void Schedule(boost::shared_ptr<Old::IObserver> receiver,
+    void Schedule(const boost::shared_ptr<Old::IObserver>& receiver,
                   int priority,
                   IOracleCommand* command /* Takes ownership */);
 

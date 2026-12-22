@@ -26,7 +26,6 @@
 #include "IOracleCommand.h"
 #include "../Messages/IMessage.h"
 
-#include <OrthancException.h>
 
 namespace OrthancStone
 {
@@ -52,33 +51,13 @@ namespace OrthancStone
       return callerName_;
     }
 
-    void SetCommandPayload(Orthanc::IDynamicObject& payload)
-    {
-      if (payload_ == NULL)
-      {
-        payload_ = &payload;
-      }
-      else
-      {
-        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
-      }
-    }
+    void SetCommandPayload(Orthanc::IDynamicObject& payload);
 
     bool HasCommandPayload() const
     {
       return payload_ != NULL;
     }
 
-    Orthanc::IDynamicObject& GetCommandPayload() const
-    {
-      if (payload_ == NULL)
-      {
-        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
-      }
-      else
-      {
-        return *payload_;
-      }
-    }
+    Orthanc::IDynamicObject& GetCommandPayload() const;
   };
 }

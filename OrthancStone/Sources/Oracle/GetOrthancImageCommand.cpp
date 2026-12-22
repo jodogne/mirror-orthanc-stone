@@ -31,10 +31,8 @@
 
 namespace OrthancStone
 {
-  GetOrthancImageCommand::SuccessMessage::SuccessMessage(const GetOrthancImageCommand& command,
-                                                         const boost::shared_ptr<Orthanc::ImageAccessor>& image,
+  GetOrthancImageCommand::SuccessMessage::SuccessMessage(const boost::shared_ptr<Orthanc::ImageAccessor>& image,
                                                          Orthanc::MimeType mime) :
-    OracleMessage(command),
     image_(image),
     mime_(mime)
   {
@@ -199,6 +197,6 @@ namespace OrthancStone
     //}
 
 
-    callback.NotifySuccess(new SuccessMessage(*this, image, contentType));
+    callback.NotifySuccess(new SuccessMessage(image, contentType));
   }
 }

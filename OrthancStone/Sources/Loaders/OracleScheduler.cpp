@@ -31,21 +31,39 @@ namespace OrthancStone
   class OracleScheduler::ReceiverPayload : public Orthanc::IDynamicObject
   {
   private:
-    Priority   priority_;
-    boost::weak_ptr<Old::IObserver>  receiver_;
-    std::unique_ptr<IOracleCommand>  command_;
+    Priority                                  priority_;
+    boost::weak_ptr<Old::IObserver>           receiver_;
+    std::string                               callerName_;
+    std::unique_ptr<Orthanc::IDynamicObject>  commandPayload_;
 
   public:
     ReceiverPayload(Priority priority,
-                    boost::weak_ptr<Old::IObserver> receiver,
-                    IOracleCommand* command) :
+                    boost::weak_ptr<Old::IObserver> receiver) :
       priority_(priority),
-      receiver_(receiver),
-      command_(command)
+      receiver_(receiver)
     {
-      if (command == NULL)
+    }
+
+    void SetCallerName(const std::string& callerName)
+    {
+      callerName_ = callerName;
+    }
+
+    void AcquireCommandPayload(Orthanc::IDynamicObject* payload)
+    {
+      std::unique_ptr<Orthanc::IDynamicObject> protection(payload);
+
+      if (payload == NULL)
       {
         throw Orthanc::OrthancException(Orthanc::ErrorCode_NullPointer);
+      }
+      else if (commandPayload_.get() == NULL)
+      {
+        commandPayload_.reset(protection.release());
+      }
+      else
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
       }
     }
 
@@ -54,15 +72,17 @@ namespace OrthancStone
       return priority_;
     }
 
-    boost::weak_ptr<Old::IObserver> GetOriginalReceiver() const
+    void EmitMessage(StoneApplication::Context& application,
+                     OracleMessage& message) const
     {
-      return receiver_;
-    }
+      message.SetCallerName(callerName_);
 
-    const IOracleCommand& GetOriginalCommand() const
-    {
-      assert(command_.get() != NULL);
-      return *command_;
+      if (commandPayload_.get() != NULL)
+      {
+        message.SetCommandPayload(*commandPayload_);
+      }
+
+      application.EmitMessage(receiver_, message);
     }
   }; 
 
@@ -70,12 +90,12 @@ namespace OrthancStone
   class OracleScheduler::ScheduledCommand : public boost::noncopyable
   {
   private:
-    boost::weak_ptr<Old::IObserver>  receiver_;
-    std::unique_ptr<IOracleCommand>  command_;
+    boost::weak_ptr<Old::IObserver>     receiver_;
+    std::unique_ptr<OracleCommandBase>  command_;
 
   public:
     ScheduledCommand(boost::shared_ptr<Old::IObserver> receiver,
-                     IOracleCommand* command) :
+                     OracleCommandBase* command) :
       receiver_(receiver),
       command_(command)
     {
@@ -98,9 +118,16 @@ namespace OrthancStone
       }
       else
       {
-        std::unique_ptr<IOracleCommand> wrapped(command_->Clone());
-        dynamic_cast<OracleCommandBase&>(*wrapped).AcquirePayload(new ReceiverPayload(priority, receiver_, command_.release()));
-        return wrapped.release();
+        std::unique_ptr<ReceiverPayload> payload(new ReceiverPayload(priority, receiver_));
+        payload->SetCallerName(command_->GetCallerName());
+
+        if (command_->HasPayload())
+        {
+          payload->AcquireCommandPayload(command_->ReleasePayload());
+        }
+
+        command_->AcquirePayload(payload.release());
+        return command_.release();
       }
     }
   };
@@ -338,7 +365,7 @@ namespace OrthancStone
                                  int priority,
                                  IOracleCommand* command /* Takes ownership */)
   {
-    std::unique_ptr<ScheduledCommand> pending(new ScheduledCommand(receiver, dynamic_cast<IOracleCommand*>(command)));
+    std::unique_ptr<ScheduledCommand> pending(new ScheduledCommand(receiver, dynamic_cast<OracleCommandBase*>(command)));
 
     /**
      * Safeguard to remember that a new "Handle()" method and a call
@@ -375,10 +402,8 @@ namespace OrthancStone
   void OracleScheduler::HandleSuccessFromOracle(const IOracleCommand& command,
                                                 const IMessage& result)
   {
-    const OracleMessage& oracleMessage = dynamic_cast<const OracleMessage&>(result);
-
-    assert(oracleMessage.HasCommandPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(oracleMessage.GetCommandPayload());
+    assert(command.HasPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
 
     RemoveActiveCommand(payload);
 
@@ -390,10 +415,9 @@ namespace OrthancStone
           dynamic_cast<const GetOrthancImageCommand::SuccessMessage&>(result);
 
         GetOrthancImageCommand::SuccessMessage unwrapped(
-          dynamic_cast<const GetOrthancImageCommand&>(payload.GetOriginalCommand()),
           message.GetSharedImage(), message.GetMimeType());
 
-        application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
+        payload.EmitMessage(application_, unwrapped);
         break;
       }
 
@@ -403,10 +427,9 @@ namespace OrthancStone
           dynamic_cast<const GetOrthancWebViewerJpegCommand::SuccessMessage&>(result);
 
         GetOrthancWebViewerJpegCommand::SuccessMessage unwrapped(
-          dynamic_cast<const GetOrthancWebViewerJpegCommand&>(payload.GetOriginalCommand()),
           message.GetSharedImage(), message.GetQuality());
 
-        application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
+        payload.EmitMessage(application_, unwrapped);
         break;
       }
 
@@ -415,11 +438,10 @@ namespace OrthancStone
         const HttpCommand::SuccessMessage& message =
           dynamic_cast<const HttpCommand::SuccessMessage&>(result);
 
-        HttpCommand::SuccessMessage unwrapped(
-          dynamic_cast<const HttpCommand&>(payload.GetOriginalCommand()), message.GetAnswerHeaders());
+        HttpCommand::SuccessMessage unwrapped(message.GetAnswerHeaders());
         unwrapped.SetAnswer(message.GetAnswer());
 
-        application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
+        payload.EmitMessage(application_, unwrapped);
         break;
       }
 
@@ -428,11 +450,10 @@ namespace OrthancStone
         const OrthancRestApiCommand::SuccessMessage& message =
           dynamic_cast<const OrthancRestApiCommand::SuccessMessage&>(result);
 
-        OrthancRestApiCommand::SuccessMessage unwrapped(
-          dynamic_cast<const OrthancRestApiCommand&>(payload.GetOriginalCommand()), message.GetAnswerHeaders());
+        OrthancRestApiCommand::SuccessMessage unwrapped(message.GetAnswerHeaders());
         unwrapped.SetAnswer(message.GetAnswer());
 
-        application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
+        payload.EmitMessage(application_, unwrapped);
         break;
       }
 
@@ -443,11 +464,10 @@ namespace OrthancStone
         const ParseDicomSuccessMessage& message =
           dynamic_cast<const ParseDicomSuccessMessage&>(result);
 
-        ParseDicomSuccessMessage unwrapped(
-          dynamic_cast<const OracleCommandBase&>(payload.GetOriginalCommand()),
-          message.GetSource(), message.GetSharedDicom(), message.GetFileSize(), message.HasPixelData());
+        ParseDicomSuccessMessage unwrapped(message.GetSource(), message.GetSharedDicom(),
+                                           message.GetFileSize(), message.HasPixelData());
 
-        application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
+        payload.EmitMessage(application_, unwrapped);
         break;
       }
 #endif
@@ -457,10 +477,10 @@ namespace OrthancStone
         const ReadFileCommand::SuccessMessage& message =
           dynamic_cast<const ReadFileCommand::SuccessMessage&>(result);
 
-        ReadFileCommand::SuccessMessage unwrapped(dynamic_cast<const ReadFileCommand&>(payload.GetOriginalCommand()));
+        ReadFileCommand::SuccessMessage unwrapped;
         unwrapped.SetContent(message.GetContent());
 
-        application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
+        payload.EmitMessage(application_, unwrapped);
         break;
       }
 
@@ -478,8 +498,8 @@ namespace OrthancStone
 
     RemoveActiveCommand(payload);
 
-    OracleCommandExceptionMessage unwrapped(command, error);
+    OracleCommandExceptionMessage unwrapped(command.GetType(), error);
 
-    application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
+    payload.EmitMessage(application_, unwrapped);
   }
 }

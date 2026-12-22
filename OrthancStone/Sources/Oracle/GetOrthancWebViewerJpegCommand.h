@@ -47,8 +47,7 @@ namespace OrthancStone
       unsigned int                               quality_;
 
     public:
-      SuccessMessage(const GetOrthancWebViewerJpegCommand& command,
-                     const boost::shared_ptr<Orthanc::ImageAccessor>& image,
+      SuccessMessage(const boost::shared_ptr<Orthanc::ImageAccessor>& image,
                      unsigned int quality);
 
       const Orthanc::ImageAccessor& GetImage() const

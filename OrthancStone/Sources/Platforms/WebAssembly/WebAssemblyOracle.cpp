@@ -462,7 +462,7 @@ namespace OrthancStone
       case IOracleCommand::Type_Http:
       {
         std::unique_ptr<HttpCommand::SuccessMessage> message(
-          new HttpCommand::SuccessMessage(dynamic_cast<const HttpCommand&>(callback.GetCommand()), headers));
+          new HttpCommand::SuccessMessage(headers));
         message->SwapAnswer(answer);
 
         callback.NotifySuccess(message.release());
@@ -472,7 +472,7 @@ namespace OrthancStone
       case IOracleCommand::Type_OrthancRestApi:
       {
         std::unique_ptr<OrthancRestApiCommand::SuccessMessage> message(
-          new OrthancRestApiCommand::SuccessMessage(dynamic_cast<const OrthancRestApiCommand&>(callback.GetCommand()), headers));
+          new OrthancRestApiCommand::SuccessMessage(headers));
         message->SwapAnswer(answer);
 
         callback.NotifySuccess(message.release());
@@ -506,7 +506,7 @@ namespace OrthancStone
           dicomCache_->Store(c.GetSopInstanceUid(), dicom, static_cast<size_t>(fileSize), true);
         }
 
-        callback.NotifySuccess(new ParseDicomSuccessMessage(c, c.GetSource(), dicom, fileSize, true));
+        callback.NotifySuccess(new ParseDicomSuccessMessage(c.GetSource(), dicom, fileSize, true));
 
 #else
         throw Orthanc::OrthancException(Orthanc::ErrorCode_InternalError);
@@ -652,7 +652,7 @@ namespace OrthancStone
           accessor.HasPixelData())
       {
         // Reuse the DICOM file from the cache
-        protection->NotifySuccess(new ParseDicomSuccessMessage(command, command.GetSource(), accessor.GetDicom(),
+        protection->NotifySuccess(new ParseDicomSuccessMessage(command.GetSource(), accessor.GetDicom(),
                                                                accessor.GetFileSize(), accessor.HasPixelData()));
         return;
       }

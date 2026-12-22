@@ -168,7 +168,7 @@ namespace OrthancStone
     Orthanc::HttpClient::HttpHeaders answerHeaders;
     RunHttpCommand(answer, answerHeaders, command);
 
-    std::unique_ptr<HttpCommand::SuccessMessage> message(new HttpCommand::SuccessMessage(command, answerHeaders));
+    std::unique_ptr<HttpCommand::SuccessMessage> message(new HttpCommand::SuccessMessage(answerHeaders));
     message->SwapAnswer(answer);
     
     callback.NotifySuccess(message.release());
@@ -213,7 +213,7 @@ namespace OrthancStone
     Orthanc::HttpClient::HttpHeaders answerHeaders;
     RunOrthancRestApiCommand(answer, answerHeaders, orthanc, command);
 
-    std::unique_ptr<OrthancRestApiCommand::SuccessMessage> message(new OrthancRestApiCommand::SuccessMessage(command, answerHeaders));
+    std::unique_ptr<OrthancRestApiCommand::SuccessMessage> message(new OrthancRestApiCommand::SuccessMessage(answerHeaders));
     message->SwapAnswer(answer);
 
     callback.NotifySuccess(message.release());
@@ -301,7 +301,7 @@ namespace OrthancStone
     std::string content;
     Orthanc::SystemToolbox::ReadFile(content, path, true /* log */);
 
-    std::unique_ptr<ReadFileCommand::SuccessMessage> message(new ReadFileCommand::SuccessMessage(command));
+    std::unique_ptr<ReadFileCommand::SuccessMessage> message(new ReadFileCommand::SuccessMessage());
     message->SwapContent(content);
     callback.NotifySuccess(message.release());
   }
@@ -394,7 +394,7 @@ namespace OrthancStone
         assert(accessor.HasPixelData());
 
         // Reuse the DICOM file from the cache
-        callback.NotifySuccess(new ParseDicomSuccessMessage(command, command.GetSource(), accessor.GetDicom(),
+        callback.NotifySuccess(new ParseDicomSuccessMessage(command.GetSource(), accessor.GetDicom(),
                                                             accessor.GetFileSize(), accessor.HasPixelData()));
         return;
       }
@@ -409,7 +409,7 @@ namespace OrthancStone
       throw Orthanc::OrthancException(Orthanc::ErrorCode_NotEnoughMemory);
     }
     
-    callback.NotifySuccess(new ParseDicomSuccessMessage(command, command.GetSource(), parsed,
+    callback.NotifySuccess(new ParseDicomSuccessMessage(command.GetSource(), parsed,
                                                         static_cast<size_t>(fileSize), command.IsPixelDataIncluded()));
 
     if (cache &&
@@ -438,7 +438,7 @@ namespace OrthancStone
         assert(accessor.HasPixelData());
 
         // Reuse the DICOM file from the cache
-        callback.NotifySuccess(new ParseDicomSuccessMessage(command, command.GetSource(), accessor.GetDicom(),
+        callback.NotifySuccess(new ParseDicomSuccessMessage(command.GetSource(), accessor.GetDicom(),
                                                             accessor.GetFileSize(), accessor.HasPixelData()));
         return;
       }
@@ -465,7 +465,7 @@ namespace OrthancStone
     size_t fileSize;
     boost::shared_ptr<Orthanc::ParsedDicomFile> parsed(ParseDicomSuccessMessage::ParseWadoAnswer(fileSize, answer, answerHeaders));
 
-    callback.NotifySuccess(new ParseDicomSuccessMessage(command, command.GetSource(), parsed, fileSize,
+    callback.NotifySuccess(new ParseDicomSuccessMessage(command.GetSource(), parsed, fileSize,
                                                         true /* pixel data always is included in WADO-RS */));
 
     if (cache)

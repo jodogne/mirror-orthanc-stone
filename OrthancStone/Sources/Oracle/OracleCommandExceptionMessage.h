@@ -39,18 +39,16 @@ namespace OrthancStone
     Orthanc::OrthancException  exception_;
 
   public:
-    OracleCommandExceptionMessage(const IOracleCommand& command,
+    OracleCommandExceptionMessage(IOracleCommand::Type commandType,
                                   const Orthanc::ErrorCode& error) :
-      OracleMessage(command),
-      type_(command.GetType()),
+      type_(commandType),
       exception_(error)
     {
     }
 
-    OracleCommandExceptionMessage(const IOracleCommand& command,
+    OracleCommandExceptionMessage(IOracleCommand::Type commandType,
                                   const Orthanc::OrthancException& exception) :
-      OracleMessage(command),
-      type_(command.GetType()),
+      type_(commandType),
       exception_(exception)
     {
     }

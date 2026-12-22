@@ -40,11 +40,6 @@ namespace OrthancStone
       std::string content_;
 
     public:
-      SuccessMessage(const ReadFileCommand& command) :
-        OracleMessage(command)
-      {
-      }
-
       const std::string& GetContent() const
       {
         return content_;

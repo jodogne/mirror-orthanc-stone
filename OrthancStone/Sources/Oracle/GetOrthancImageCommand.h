@@ -47,8 +47,7 @@ namespace OrthancStone
       Orthanc::MimeType                          mime_;
 
     public:
-      SuccessMessage(const GetOrthancImageCommand& command,
-                     const boost::shared_ptr<Orthanc::ImageAccessor>& image,
+      SuccessMessage(const boost::shared_ptr<Orthanc::ImageAccessor>& image,
                      Orthanc::MimeType mime);
 
       const Orthanc::ImageAccessor& GetImage() const

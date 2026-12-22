@@ -77,12 +77,10 @@ namespace OrthancStone
   };
 
   
-  ParseDicomSuccessMessage::ParseDicomSuccessMessage(const OracleCommandBase& command,
-                                                     const DicomSource& source,
+  ParseDicomSuccessMessage::ParseDicomSuccessMessage(const DicomSource& source,
                                                      const boost::shared_ptr<Orthanc::ParsedDicomFile>& dicom,
                                                      size_t fileSize,
                                                      bool hasPixelData) :
-    OracleMessage(command),
     source_(source),
     dicom_(dicom),
     fileSize_(fileSize),

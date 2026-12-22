@@ -47,9 +47,7 @@ namespace OrthancStone
       std::string  answer_;
 
     public:
-      SuccessMessage(const OrthancRestApiCommand& command,
-                     const HttpHeaders& headers) :
-        OracleMessage(command),
+      SuccessMessage(const HttpHeaders& headers) :
         headers_(headers)
       {
       }

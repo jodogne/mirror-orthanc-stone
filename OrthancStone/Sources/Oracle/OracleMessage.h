@@ -26,33 +26,59 @@
 #include "IOracleCommand.h"
 #include "../Messages/IMessage.h"
 
+#include <OrthancException.h>
 
 namespace OrthancStone
 {
   class OracleMessage : public IMessage
   {
   private:
-    const IOracleCommand&  origin_;
+    std::string               callerName_;
+    Orthanc::IDynamicObject*  payload_;
 
   public:
-    explicit OracleMessage(const IOracleCommand& origin) :
-      origin_(origin)
+    explicit OracleMessage() :
+      payload_(NULL)
     {
+    }
+
+    void SetCallerName(const std::string& callerName)
+    {
+      callerName_ = callerName;
+    }
+
+    const std::string& GetCallerName() const
+    {
+      return callerName_;
+    }
+
+    void SetCommandPayload(Orthanc::IDynamicObject& payload)
+    {
+      if (payload_ == NULL)
+      {
+        payload_ = &payload;
+      }
+      else
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
+      }
     }
 
     bool HasCommandPayload() const
     {
-      return origin_.HasPayload();
+      return payload_ != NULL;
     }
 
     Orthanc::IDynamicObject& GetCommandPayload() const
     {
-      return origin_.GetPayload();
-    }
-
-    std::string GetCallerName() const
-    {
-      return origin_.GetCallerName();
+      if (payload_ == NULL)
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
+      }
+      else
+      {
+        return *payload_;
+      }
     }
   };
 }

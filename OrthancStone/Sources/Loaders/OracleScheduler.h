@@ -93,8 +93,6 @@ namespace OrthancStone
 
     void RemoveActiveCommand(const ReceiverPayload& payload);
 
-    void Handle(const OracleCommandExceptionMessage& message);
-
     OracleScheduler(StoneApplication::Context& application,
                     unsigned int maxHighPriority,
                     unsigned int maxStandardPriority,

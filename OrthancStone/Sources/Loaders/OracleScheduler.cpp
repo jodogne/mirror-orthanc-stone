@@ -284,18 +284,6 @@ namespace OrthancStone
   }
 
   
-  void OracleScheduler::Handle(const OracleCommandExceptionMessage& message)
-  {
-    assert(message.HasCommandPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
-    
-    RemoveActiveCommand(payload);
-
-    OracleCommandExceptionMessage unwrapped(payload.GetOriginalCommand(), message.GetException());
-    application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
-  }
-
-  
   OracleScheduler::OracleScheduler(StoneApplication::Context& application,
                                    unsigned int maxHighPriority,
                                    unsigned int maxStandardPriority,
@@ -485,7 +473,13 @@ namespace OrthancStone
   void OracleScheduler::HandleErrorFromOracle(const IOracleCommand& command,
                                               const Orthanc::OrthancException& error)
   {
-    OracleCommandExceptionMessage message(command, error);
-    Handle(message);
+    assert(command.HasPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
+
+    RemoveActiveCommand(payload);
+
+    OracleCommandExceptionMessage unwrapped(command, error);
+
+    application_.EmitMessage(payload.GetOriginalReceiver(), unwrapped);
   }
 }

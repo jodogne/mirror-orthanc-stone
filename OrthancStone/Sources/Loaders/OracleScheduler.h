@@ -93,21 +93,6 @@ namespace OrthancStone
 
     void RemoveActiveCommand(const ReceiverPayload& payload);
 
-    void Handle(const GetOrthancImageCommand::SuccessMessage& message);
-
-    void Handle(const GetOrthancWebViewerJpegCommand::SuccessMessage& message);
-
-    void Handle(const HttpCommand::SuccessMessage& message);
-
-    void Handle(const OrthancRestApiCommand::SuccessMessage& message);
-
-#if ORTHANC_ENABLE_DCMTK == 1
-    // Could be "ParseDicomFromFileCommand" or "ParseDicomFromWadoCommand"
-    void Handle(const ParseDicomSuccessMessage& message);
-#endif
-
-    void Handle(const ReadFileCommand::SuccessMessage& message);
-
     void Handle(const OracleCommandExceptionMessage& message);
 
     OracleScheduler(StoneApplication::Context& application,

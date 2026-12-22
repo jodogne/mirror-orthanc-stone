@@ -47,7 +47,9 @@ namespace OrthancStone
 {
   class OracleScheduler :
     public IOracleClient,
-    public boost::enable_shared_from_this<OracleScheduler>
+    public boost::enable_shared_from_this<OracleScheduler>,
+    public New::IObservable,
+    public New::TypedObservable<OrthancRestApiCommand::SuccessMessage>
   {
   public:
     static const int PRIORITY_HIGH = -1;
@@ -140,6 +142,10 @@ namespace OrthancStone
     }
 
     void CancelAllRequests();
+
+    void Schedule(const boost::shared_ptr< New::TypedObserver<OrthancRestApiCommand> >& receiver,
+                  int priority,
+                  OrthancRestApiCommand* command /* Takes ownership */);
 
     void Schedule(const boost::shared_ptr<Old::IObserver>& receiver,
                   int priority,

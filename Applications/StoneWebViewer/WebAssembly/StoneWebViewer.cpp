@@ -4976,7 +4976,7 @@ class Toto : public OrthancStone::IOracleClient
 {
 public:
   virtual void HandleSuccessFromOracle(const OrthancStone::IOracleCommand& command,
-                                       const OrthancStone::IMessage& result) ORTHANC_OVERRIDE
+                                       OrthancStone::IMessage& result) ORTHANC_OVERRIDE
   {
     LOG(ERROR) << "success!";
 

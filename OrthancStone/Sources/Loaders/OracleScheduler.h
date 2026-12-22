@@ -143,7 +143,7 @@ namespace OrthancStone
                   IOracleCommand* command /* Takes ownership */);
 
     void HandleSuccessFromOracle(const IOracleCommand& command,
-                                 const IMessage& result) ORTHANC_OVERRIDE;
+                                 IMessage& result) ORTHANC_OVERRIDE;
 
     void HandleErrorFromOracle(const IOracleCommand& command,
                                const Orthanc::OrthancException& error) ORTHANC_OVERRIDE;

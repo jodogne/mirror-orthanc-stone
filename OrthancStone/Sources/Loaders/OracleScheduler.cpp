@@ -75,6 +75,11 @@ namespace OrthancStone
     void EmitMessage(StoneApplication::Context& application,
                      OracleMessage& message) const
     {
+      if (message.HasCommandPayload())
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
+      }
+
       message.SetCallerName(callerName_);
 
       if (commandPayload_.get() != NULL)
@@ -400,92 +405,20 @@ namespace OrthancStone
 
 
   void OracleScheduler::HandleSuccessFromOracle(const IOracleCommand& command,
-                                                const IMessage& result)
+                                                IMessage& result)
   {
-    assert(command.HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
+    OracleMessage& message = dynamic_cast<OracleMessage&>(result);
 
-    RemoveActiveCommand(payload);
-
-    switch (command.GetType())
+    if (!command.HasPayload())
     {
-      case IOracleCommand::Type_GetOrthancImage:
-      {
-        const GetOrthancImageCommand::SuccessMessage& message =
-          dynamic_cast<const GetOrthancImageCommand::SuccessMessage&>(result);
+      throw Orthanc::OrthancException(Orthanc::ErrorCode_InternalError);
+    }
+    else
+    {
+      const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
+      RemoveActiveCommand(payload);
 
-        GetOrthancImageCommand::SuccessMessage unwrapped(
-          message.GetSharedImage(), message.GetMimeType());
-
-        payload.EmitMessage(application_, unwrapped);
-        break;
-      }
-
-      case IOracleCommand::Type_GetOrthancWebViewerJpeg:
-      {
-        const GetOrthancWebViewerJpegCommand::SuccessMessage& message =
-          dynamic_cast<const GetOrthancWebViewerJpegCommand::SuccessMessage&>(result);
-
-        GetOrthancWebViewerJpegCommand::SuccessMessage unwrapped(
-          message.GetSharedImage(), message.GetQuality());
-
-        payload.EmitMessage(application_, unwrapped);
-        break;
-      }
-
-      case IOracleCommand::Type_Http:
-      {
-        const HttpCommand::SuccessMessage& message =
-          dynamic_cast<const HttpCommand::SuccessMessage&>(result);
-
-        HttpCommand::SuccessMessage unwrapped(message.GetAnswerHeaders());
-        unwrapped.SetAnswer(message.GetAnswer());
-
-        payload.EmitMessage(application_, unwrapped);
-        break;
-      }
-
-      case IOracleCommand::Type_OrthancRestApi:
-      {
-        const OrthancRestApiCommand::SuccessMessage& message =
-          dynamic_cast<const OrthancRestApiCommand::SuccessMessage&>(result);
-
-        OrthancRestApiCommand::SuccessMessage unwrapped(message.GetAnswerHeaders());
-        unwrapped.SetAnswer(message.GetAnswer());
-
-        payload.EmitMessage(application_, unwrapped);
-        break;
-      }
-
-#if ORTHANC_ENABLE_DCMTK == 1
-      case IOracleCommand::Type_ParseDicomFromWado:
-      case IOracleCommand::Type_ParseDicomFromFile:
-      {
-        const ParseDicomSuccessMessage& message =
-          dynamic_cast<const ParseDicomSuccessMessage&>(result);
-
-        ParseDicomSuccessMessage unwrapped(message.GetSource(), message.GetSharedDicom(),
-                                           message.GetFileSize(), message.HasPixelData());
-
-        payload.EmitMessage(application_, unwrapped);
-        break;
-      }
-#endif
-
-      case IOracleCommand::Type_ReadFile:
-      {
-        const ReadFileCommand::SuccessMessage& message =
-          dynamic_cast<const ReadFileCommand::SuccessMessage&>(result);
-
-        ReadFileCommand::SuccessMessage unwrapped;
-        unwrapped.SetContent(message.GetContent());
-
-        payload.EmitMessage(application_, unwrapped);
-        break;
-      }
-
-      default:
-        throw Orthanc::OrthancException(Orthanc::ErrorCode_NotImplemented);
+      payload.EmitMessage(application_, message);
     }
   }
 
@@ -493,13 +426,17 @@ namespace OrthancStone
   void OracleScheduler::HandleErrorFromOracle(const IOracleCommand& command,
                                               const Orthanc::OrthancException& error)
   {
-    assert(command.HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
+    if (!command.HasPayload())
+    {
+      throw Orthanc::OrthancException(Orthanc::ErrorCode_InternalError);
+    }
+    else
+    {
+      const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
+      RemoveActiveCommand(payload);
 
-    RemoveActiveCommand(payload);
-
-    OracleCommandExceptionMessage unwrapped(command.GetType(), error);
-
-    payload.EmitMessage(application_, unwrapped);
+      OracleCommandExceptionMessage message(command.GetType(), error);
+      payload.EmitMessage(application_, message);
+    }
   }
 }

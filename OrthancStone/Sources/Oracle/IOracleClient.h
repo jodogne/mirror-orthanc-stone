@@ -39,7 +39,7 @@ namespace OrthancStone
     }
 
     virtual void HandleSuccessFromOracle(const IOracleCommand& command,
-                                         const IMessage& result) = 0;
+                                         IMessage& result) = 0;
 
     virtual void HandleErrorFromOracle(const IOracleCommand& command,
                                        const Orthanc::OrthancException& error) = 0;

@@ -40,7 +40,7 @@ namespace OrthancStone
   {
   public:
     virtual void HandleSuccessFromOracle(const IOracleCommand& command,
-                                         const IMessage& result)
+                                         IMessage& result)
     {
       // TODO Refactoring - Check that at this point, the environment mutex is locked
       LOG(ERROR) << "success!";

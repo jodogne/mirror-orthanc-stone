@@ -380,16 +380,14 @@ namespace OrthancStone
   void OracleScheduler::Handle(const IOracleCommand& command,
                                const OracleCommandExceptionMessage& message)
   {
-    const OracleCommandBase& command2 = dynamic_cast<const OracleCommandBase&>(message.GetOrigin());
-    
-    assert(command2.HasPayload());
-    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command2.GetPayload());
+    assert(message.HasCommandPayload());
+    const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(message.GetCommandPayload());
     
     RemoveActiveCommand(payload);
 
     OracleCommandExceptionMessage bis(payload.GetOriginalCommand(), message.GetException());
     application_.EmitMessage(payload.GetOriginalReceiver(), bis);
-  }  
+  }
 
   
   OracleScheduler::OracleScheduler(StoneApplication::Context& application,

@@ -23,15 +23,16 @@
 
 #pragma once
 
-#include "../Messages/IMessage.h"
 #include "OracleCommandBase.h"
+#include "OracleMessage.h"
+
 
 namespace OrthancStone
 {
   class ReadFileCommand : public OracleCommandBase
   {
   public:
-    class SuccessMessage : public OriginMessage<ReadFileCommand>
+    class SuccessMessage : public OracleMessage<ReadFileCommand>
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
       
@@ -40,7 +41,7 @@ namespace OrthancStone
 
     public:
       SuccessMessage(const ReadFileCommand& command) :
-        OriginMessage(command)
+        OracleMessage(command)
       {
       }
 

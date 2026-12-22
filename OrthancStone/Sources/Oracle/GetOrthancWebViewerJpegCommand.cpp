@@ -37,7 +37,7 @@ namespace OrthancStone
 {
   GetOrthancWebViewerJpegCommand::SuccessMessage::SuccessMessage(const GetOrthancWebViewerJpegCommand& command,
                                                                  const boost::shared_ptr<Orthanc::ImageAccessor>& image) :
-    OriginMessage(command),
+    OracleMessage(command),
     image_(image)
   {
     if (!image)

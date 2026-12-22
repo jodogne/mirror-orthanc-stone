@@ -34,7 +34,7 @@ namespace OrthancStone
   GetOrthancImageCommand::SuccessMessage::SuccessMessage(const GetOrthancImageCommand& command,
                                                          const boost::shared_ptr<Orthanc::ImageAccessor>& image,
                                                          Orthanc::MimeType mime) :
-    OriginMessage(command),
+    OracleMessage(command),
     image_(image),
     mime_(mime)
   {

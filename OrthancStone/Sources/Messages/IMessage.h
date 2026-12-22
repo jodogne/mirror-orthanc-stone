@@ -103,30 +103,6 @@ namespace OrthancStone
 
     virtual const MessageIdentifier& GetIdentifier() const = 0;
   };
-
-
-  /**
-   * Simple message implementation when no payload is needed but the
-   * origin is required. Sample usage:
-   * typedef OriginMessage<OrthancSlicesLoader> SliceGeometryErrorMessage;
-   **/
-  template <typename TOrigin>
-  class OriginMessage : public IMessage
-  {
-  private:
-    const TOrigin&  origin_;
-
-  public:
-    explicit OriginMessage(const TOrigin& origin) :
-      origin_(origin)
-    {
-    }
-
-    const TOrigin& GetOrigin() const
-    {
-      return origin_;
-    }
-  };
 }
 
 

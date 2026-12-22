@@ -82,7 +82,7 @@ namespace OrthancStone
                                                      const boost::shared_ptr<Orthanc::ParsedDicomFile>& dicom,
                                                      size_t fileSize,
                                                      bool hasPixelData) :
-    OriginMessage(command),
+    OracleMessage(command),
     source_(source),
     dicom_(dicom),
     fileSize_(fileSize),

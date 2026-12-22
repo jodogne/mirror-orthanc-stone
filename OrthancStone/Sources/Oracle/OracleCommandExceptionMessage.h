@@ -23,14 +23,14 @@
 
 #pragma once
 
-#include "../Messages/IMessage.h"
 #include "IOracleCommand.h"
+#include "OracleMessage.h"
 
 #include <OrthancException.h>
 
 namespace OrthancStone
 {
-  class OracleCommandExceptionMessage : public OriginMessage<IOracleCommand>
+  class OracleCommandExceptionMessage : public OracleMessage<IOracleCommand>
   {
     ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
 
@@ -40,14 +40,14 @@ namespace OrthancStone
   public:
     OracleCommandExceptionMessage(const IOracleCommand& command,
                                   const Orthanc::ErrorCode& error) :
-      OriginMessage(command),
+      OracleMessage(command),
       exception_(error)
     {
     }
 
     OracleCommandExceptionMessage(const IOracleCommand& command,
                                   const Orthanc::OrthancException& exception) :
-      OriginMessage(command),
+      OracleMessage(command),
       exception_(exception)
     {
     }

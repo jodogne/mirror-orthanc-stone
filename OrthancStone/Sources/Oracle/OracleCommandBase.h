@@ -41,12 +41,12 @@ namespace OrthancStone
   public:
     void AcquirePayload(Orthanc::IDynamicObject* payload);
 
-    virtual bool HasPayload() const
+    virtual bool HasPayload() const ORTHANC_OVERRIDE
     {
       return (payload_.get() != NULL);
     }
 
-    virtual Orthanc::IDynamicObject& GetPayload() const;
+    virtual Orthanc::IDynamicObject& GetPayload() const ORTHANC_OVERRIDE;
 
     void SetCallerName(const std::string& callerName)
     {
@@ -58,6 +58,6 @@ namespace OrthancStone
       return callerName_;
     }
 
-    Orthanc::IDynamicObject* ReleasePayload();
+    Orthanc::IDynamicObject* ReleasePayload();  // TODO Refactoring - Remove
   };
 }

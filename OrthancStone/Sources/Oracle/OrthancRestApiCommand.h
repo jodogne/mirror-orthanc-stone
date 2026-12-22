@@ -23,8 +23,8 @@
 
 #pragma once
 
-#include "../Messages/IMessage.h"
 #include "OracleCommandBase.h"
+#include "OracleMessage.h"
 
 #include <Enumerations.h>
 
@@ -38,7 +38,7 @@ namespace OrthancStone
   public:
     typedef std::map<std::string, std::string>  HttpHeaders;
 
-    class SuccessMessage : public OriginMessage<OrthancRestApiCommand>
+    class SuccessMessage : public OracleMessage<OrthancRestApiCommand>
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
       
@@ -49,7 +49,7 @@ namespace OrthancStone
     public:
       SuccessMessage(const OrthancRestApiCommand& command,
                      const HttpHeaders& headers) :
-        OriginMessage(command),
+        OracleMessage(command),
         headers_(headers)
       {
       }

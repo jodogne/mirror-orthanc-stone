@@ -25,6 +25,7 @@
 
 #include "OracleCallback.h"
 #include "OracleCommandBase.h"
+#include "OracleMessage.h"
 
 #include <Images/ImageAccessor.h>
 
@@ -37,7 +38,7 @@ namespace OrthancStone
   public:
     typedef std::map<std::string, std::string>  HttpHeaders;
 
-    class SuccessMessage : public OriginMessage<GetOrthancWebViewerJpegCommand>
+    class SuccessMessage : public OracleMessage<GetOrthancWebViewerJpegCommand>
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
       

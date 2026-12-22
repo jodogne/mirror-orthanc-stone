@@ -23,9 +23,9 @@
 
 #pragma once
 
-#include "../Messages/IMessage.h"
-#include "OracleCommandBase.h"
 #include "OracleCallback.h"
+#include "OracleCommandBase.h"
+#include "OracleMessage.h"
 
 #include <Images/ImageAccessor.h>
 
@@ -38,7 +38,7 @@ namespace OrthancStone
   public:
     typedef std::map<std::string, std::string>  HttpHeaders;
 
-    class SuccessMessage : public OriginMessage<GetOrthancImageCommand>
+    class SuccessMessage : public OracleMessage<GetOrthancImageCommand>
     {
       ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
       

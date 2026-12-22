@@ -34,8 +34,8 @@
 #endif
 
 #include "../Loaders/DicomSource.h"
-#include "../Messages/IMessage.h"
 #include "OracleCommandBase.h"
+#include "OracleMessage.h"
 
 #include <DicomParsing/ParsedDicomFile.h>
 
@@ -50,7 +50,7 @@ namespace OrthancStone
 {
   class DicomSource;
   
-  class ParseDicomSuccessMessage : public OriginMessage<OracleCommandBase>
+  class ParseDicomSuccessMessage : public OracleMessage<OracleCommandBase>
   {
     ORTHANC_STONE_MESSAGE(__FILE__, __LINE__);
     

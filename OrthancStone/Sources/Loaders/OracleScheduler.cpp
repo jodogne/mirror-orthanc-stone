@@ -33,6 +33,10 @@ namespace OrthancStone
     class IEmitter : public boost::noncopyable
     {
     public:
+      virtual ~IEmitter()
+      {
+      }
+
       virtual bool IsReceiverAlive() const = 0;
 
       virtual void EmitMessage(const IMessage& message) const = 0;
@@ -81,7 +85,16 @@ namespace OrthancStone
         if (scheduler &&
             receiver)
         {
-          receiver->Handle(*scheduler, dynamic_cast<const MessageType&>(message));
+          /**
+           * The following line is equivalent to:
+           *
+           *  receiver->Handle(*scheduler, dynamic_cast<const MessageType&>(message));
+           *
+           * However, the line above would not check whether
+           * "OracleScheduler" correctly implements "TypedObservable"
+           * for this message type.
+           **/
+          scheduler->New::TypedObservable<MessageType>::Notify(*scheduler, dynamic_cast<const MessageType&>(message));
         }
       }
     };
@@ -502,14 +515,90 @@ namespace OrthancStone
   }
 
 
-  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<OrthancRestApiCommand> >& receiver,
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<GetOrthancImageCommand::SuccessMessage> >& receiver,
+                                 int priority,
+                                 GetOrthancImageCommand* command /* Takes ownership */)
+  {
+    assert(command->GetType() == IOracleCommand::Type_GetOrthancImage);
+
+    std::unique_ptr<IEmitter> emitter(
+      new NewEmitter<GetOrthancImageCommand::SuccessMessage>(shared_from_this(), receiver));
+    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+  }
+
+
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<GetOrthancWebViewerJpegCommand::SuccessMessage> >& receiver,
+                                 int priority,
+                                 GetOrthancWebViewerJpegCommand* command /* Takes ownership */)
+  {
+    assert(command->GetType() == IOracleCommand::Type_GetOrthancWebViewerJpeg);
+
+    std::unique_ptr<IEmitter> emitter(
+      new NewEmitter<GetOrthancWebViewerJpegCommand::SuccessMessage>(shared_from_this(), receiver));
+    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+  }
+
+
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<HttpCommand::SuccessMessage> >& receiver,
+                                 int priority,
+                                 HttpCommand* command /* Takes ownership */)
+  {
+    assert(command->GetType() == IOracleCommand::Type_Http);
+
+    std::unique_ptr<IEmitter> emitter(
+      new NewEmitter<HttpCommand::SuccessMessage>(shared_from_this(), receiver));
+    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+  }
+
+
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<OrthancRestApiCommand::SuccessMessage> >& receiver,
                                  int priority,
                                  OrthancRestApiCommand* command /* Takes ownership */)
   {
     assert(command->GetType() == IOracleCommand::Type_OrthancRestApi);
 
     std::unique_ptr<IEmitter> emitter(
-      new NewEmitter<OrthancRestApiCommand>(shared_from_this(), receiver));
+      new NewEmitter<OrthancRestApiCommand::SuccessMessage>(shared_from_this(), receiver));
+    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+  }
+
+
+#if ORTHANC_ENABLE_DCMTK == 1
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ParseDicomSuccessMessage> >& receiver,
+                                 int priority,
+                                 ParseDicomFromFileCommand* command /* Takes ownership */)
+  {
+    assert(command->GetType() == IOracleCommand::Type_ParseDicomFromFile);
+
+    std::unique_ptr<IEmitter> emitter(
+      new NewEmitter<ParseDicomSuccessMessage>(shared_from_this(), receiver));
+    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+  }
+#endif
+
+
+#if ORTHANC_ENABLE_DCMTK == 1
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ParseDicomSuccessMessage> >& receiver,
+                                 int priority,
+                                 ParseDicomFromWadoCommand* command /* Takes ownership */)
+  {
+    assert(command->GetType() == IOracleCommand::Type_ParseDicomFromWado);
+
+    std::unique_ptr<IEmitter> emitter(
+      new NewEmitter<ParseDicomSuccessMessage>(shared_from_this(), receiver));
+    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+  }
+#endif
+
+
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ReadFileCommand::SuccessMessage> >& receiver,
+                                 int priority,
+                                 ReadFileCommand* command /* Takes ownership */)
+  {
+    assert(command->GetType() == IOracleCommand::Type_ReadFile);
+
+    std::unique_ptr<IEmitter> emitter(
+      new NewEmitter<ReadFileCommand::SuccessMessage>(shared_from_this(), receiver));
     ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
   }
 
@@ -567,6 +656,7 @@ namespace OrthancStone
       const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
       RemoveActiveCommand(payload);
 
+      // TODO Refactoring - Use OldEmitter and NewEmitter here
       OracleCommandExceptionMessage message(command.GetType(), error);
       payload.EmitMessage(application_, message);
     }

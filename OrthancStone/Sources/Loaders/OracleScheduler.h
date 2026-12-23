@@ -40,6 +40,8 @@
 #include "../StoneApplication.h"
 
 #if ORTHANC_ENABLE_DCMTK == 1
+#  include "../Oracle/ParseDicomFromFileCommand.h"
+#  include "../Oracle/ParseDicomFromWadoCommand.h"
 #  include "../Oracle/ParseDicomSuccessMessage.h"
 #endif
 
@@ -49,7 +51,14 @@ namespace OrthancStone
     public IOracleClient,
     public boost::enable_shared_from_this<OracleScheduler>,
     public New::IObservable,
-    public New::TypedObservable<OrthancRestApiCommand::SuccessMessage>
+    public New::TypedObservable<GetOrthancImageCommand::SuccessMessage>,
+    public New::TypedObservable<GetOrthancWebViewerJpegCommand::SuccessMessage>,
+    public New::TypedObservable<HttpCommand::SuccessMessage>,
+    public New::TypedObservable<OrthancRestApiCommand::SuccessMessage>,
+#if ORTHANC_ENABLE_DCMTK == 1
+    public New::TypedObservable<ParseDicomSuccessMessage>,
+#endif
+    public New::TypedObservable<ReadFileCommand::SuccessMessage>
   {
   public:
     static const int PRIORITY_HIGH = -1;
@@ -143,9 +152,37 @@ namespace OrthancStone
 
     void CancelAllRequests();
 
-    void Schedule(const boost::shared_ptr< New::TypedObserver<OrthancRestApiCommand> >& receiver,
+    void Schedule(const boost::shared_ptr< New::TypedObserver<GetOrthancImageCommand::SuccessMessage> >& receiver,
+                  int priority,
+                  GetOrthancImageCommand* command /* Takes ownership */);
+
+    void Schedule(const boost::shared_ptr< New::TypedObserver<GetOrthancWebViewerJpegCommand::SuccessMessage> >& receiver,
+                  int priority,
+                  GetOrthancWebViewerJpegCommand* command /* Takes ownership */);
+
+    void Schedule(const boost::shared_ptr< New::TypedObserver<HttpCommand::SuccessMessage> >& receiver,
+                  int priority,
+                  HttpCommand* command /* Takes ownership */);
+
+    void Schedule(const boost::shared_ptr< New::TypedObserver<OrthancRestApiCommand::SuccessMessage> >& receiver,
                   int priority,
                   OrthancRestApiCommand* command /* Takes ownership */);
+
+#if ORTHANC_ENABLE_DCMTK == 1
+    void Schedule(const boost::shared_ptr< New::TypedObserver<ParseDicomSuccessMessage> >& receiver,
+                  int priority,
+                  ParseDicomFromFileCommand* command /* Takes ownership */);
+#endif
+
+#if ORTHANC_ENABLE_DCMTK == 1
+    void Schedule(const boost::shared_ptr< New::TypedObserver<ParseDicomSuccessMessage> >& receiver,
+                  int priority,
+                  ParseDicomFromWadoCommand* command /* Takes ownership */);
+#endif
+
+    void Schedule(const boost::shared_ptr< New::TypedObserver<ReadFileCommand::SuccessMessage> >& receiver,
+                  int priority,
+                  ReadFileCommand* command /* Takes ownership */);
 
     void Schedule(const boost::shared_ptr<Old::IObserver>& receiver,
                   int priority,

@@ -144,17 +144,36 @@ namespace OrthancStone
   {
   private:
     Priority                                  priority_;
-    std::unique_ptr<IEmitter>                 emitter_;
+    std::unique_ptr<IEmitter>                 successEmitter_;
+    std::unique_ptr<IEmitter>                 errorEmitter_;
     std::string                               callerName_;
     std::unique_ptr<Orthanc::IDynamicObject>  commandPayload_;
 
+    void ExpandMessage(OracleMessage& message) const
+    {
+      if (message.HasCommandPayload())
+      {
+        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
+      }
+
+      message.SetCallerName(callerName_);
+
+      if (commandPayload_.get() != NULL)
+      {
+        message.SetCommandPayload(*commandPayload_);
+      }
+    }
+
   public:
     ReceiverPayload(Priority priority,
-                    IEmitter* emitter) :
+                    IEmitter* successEmitter,
+                    IEmitter* errorEmitter) :
       priority_(priority),
-      emitter_(emitter)
+      successEmitter_(successEmitter),
+      errorEmitter_(errorEmitter)
     {
-      if (emitter == NULL)
+      if (successEmitter == NULL ||
+          errorEmitter == NULL)
       {
         throw Orthanc::OrthancException(Orthanc::ErrorCode_NullPointer);
       }
@@ -188,23 +207,22 @@ namespace OrthancStone
       return priority_;
     }
 
-    void EmitMessage(StoneApplication::Context& application,
+    void EmitSuccess(StoneApplication::Context& application,
                      OracleMessage& message) const
     {
-      if (message.HasCommandPayload())
-      {
-        throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
-      }
+      ExpandMessage(message);
 
-      message.SetCallerName(callerName_);
+      assert(successEmitter_.get() != NULL);
+      successEmitter_->EmitMessage(message);
+    }
 
-      if (commandPayload_.get() != NULL)
-      {
-        message.SetCommandPayload(*commandPayload_);
-      }
+    void EmitError(StoneApplication::Context& application,
+                   OracleCommandExceptionMessage& message) const
+    {
+      ExpandMessage(message);
 
-      assert(emitter_.get() != NULL);
-      emitter_->EmitMessage(message);
+      assert(errorEmitter_.get() != NULL);
+      errorEmitter_->EmitMessage(message);
     }
   }; 
 
@@ -212,17 +230,20 @@ namespace OrthancStone
   class OracleScheduler::ScheduledCommand : public boost::noncopyable
   {
   private:
-    // TODO Refactoring - Add "errorEmitter_"
     std::unique_ptr<IEmitter>           successEmitter_;
+    std::unique_ptr<IEmitter>           errorEmitter_;
     std::unique_ptr<OracleCommandBase>  command_;
 
   public:
     ScheduledCommand(IEmitter* successEmitter,
+                     IEmitter* errorEmitter,
                      IOracleCommand* command) :
       successEmitter_(successEmitter),
+      errorEmitter_(errorEmitter),
       command_(dynamic_cast<OracleCommandBase*>(command))
     {
       if (successEmitter == NULL ||
+          errorEmitter == NULL ||
           command == NULL)
       {
         throw Orthanc::OrthancException(Orthanc::ErrorCode_NullPointer);
@@ -238,14 +259,15 @@ namespace OrthancStone
       {
         throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
       }
-      else if (successEmitter_->IsReceiverAlive())
+      else if (successEmitter_->IsReceiverAlive() ||
+               errorEmitter_->IsReceiverAlive())
       {
         /**
          * Only schedule the command for execution in the oracle, if its
          * receiver is still alive.
          **/
 
-        std::unique_ptr<ReceiverPayload> payload(new ReceiverPayload(priority, successEmitter_.release()));
+        std::unique_ptr<ReceiverPayload> payload(new ReceiverPayload(priority, successEmitter_.release(), errorEmitter_.release()));
         payload->SetCallerName(command_->GetCallerName());
 
         if (command_->HasPayload())
@@ -526,7 +548,7 @@ namespace OrthancStone
     std::unique_ptr<IEmitter> successEmitter(new NewEmitter<Message>(shared_from_this(), successReceiver));
     std::unique_ptr<IEmitter> errorEmitter(new NewEmitter<OracleCommandExceptionMessage>(shared_from_this(), errorReceiver));
 
-    ScheduleInternal(priority, new ScheduledCommand(successEmitter.release(), protection.release()));
+    ScheduleInternal(priority, new ScheduledCommand(successEmitter.release(), errorEmitter.release(), protection.release()));
   }
 
 
@@ -621,8 +643,9 @@ namespace OrthancStone
            command->GetType() == IOracleCommand::Type_ParseDicomFromWado ||
            command->GetType() == IOracleCommand::Type_ReadFile);
 
-    std::unique_ptr<IEmitter> emitter(new OldEmitter(application_, receiver));
-    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+    std::unique_ptr<IEmitter> successEmitter(new OldEmitter(application_, receiver));
+    std::unique_ptr<IEmitter> errorEmitter(new OldEmitter(application_, receiver));
+    ScheduleInternal(priority, new ScheduledCommand(successEmitter.release(), errorEmitter.release(), command));
   }
 
 
@@ -640,7 +663,7 @@ namespace OrthancStone
       const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
       RemoveActiveCommand(payload);
 
-      payload.EmitMessage(application_, message);
+      payload.EmitSuccess(application_, message);
     }
   }
 
@@ -657,9 +680,8 @@ namespace OrthancStone
       const ReceiverPayload& payload = dynamic_cast<const ReceiverPayload&>(command.GetPayload());
       RemoveActiveCommand(payload);
 
-      // TODO Refactoring - Use OldEmitter and NewEmitter here
       OracleCommandExceptionMessage message(command.GetType(), error);
-      payload.EmitMessage(application_, message);
+      payload.EmitError(application_, message);
     }
   }
 }

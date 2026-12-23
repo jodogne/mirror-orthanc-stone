@@ -212,16 +212,17 @@ namespace OrthancStone
   class OracleScheduler::ScheduledCommand : public boost::noncopyable
   {
   private:
-    std::unique_ptr<IEmitter>           emitter_;
+    // TODO Refactoring - Add "errorEmitter_"
+    std::unique_ptr<IEmitter>           successEmitter_;
     std::unique_ptr<OracleCommandBase>  command_;
 
   public:
-    ScheduledCommand(IEmitter* emitter,
+    ScheduledCommand(IEmitter* successEmitter,
                      IOracleCommand* command) :
-      emitter_(emitter),
+      successEmitter_(successEmitter),
       command_(dynamic_cast<OracleCommandBase*>(command))
     {
-      if (emitter == NULL ||
+      if (successEmitter == NULL ||
           command == NULL)
       {
         throw Orthanc::OrthancException(Orthanc::ErrorCode_NullPointer);
@@ -232,19 +233,19 @@ namespace OrthancStone
                         Priority priority,
                         const boost::shared_ptr<OracleScheduler>& scheduler)
     {
-      if (emitter_.get() == NULL ||
+      if (successEmitter_.get() == NULL ||
           command_.get() == NULL)
       {
         throw Orthanc::OrthancException(Orthanc::ErrorCode_BadSequenceOfCalls);
       }
-      else if (emitter_->IsReceiverAlive())
+      else if (successEmitter_->IsReceiverAlive())
       {
         /**
          * Only schedule the command for execution in the oracle, if its
          * receiver is still alive.
          **/
 
-        std::unique_ptr<ReceiverPayload> payload(new ReceiverPayload(priority, emitter_.release()));
+        std::unique_ptr<ReceiverPayload> payload(new ReceiverPayload(priority, successEmitter_.release()));
         payload->SetCallerName(command_->GetCallerName());
 
         if (command_->HasPayload())
@@ -515,91 +516,91 @@ namespace OrthancStone
   }
 
 
-  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<GetOrthancImageCommand::SuccessMessage> >& receiver,
+  template <typename Command, typename Message>
+  void OracleScheduler::ScheduleInternal(const boost::shared_ptr< New::TypedObserver<Message> >& successReceiver,
+                                         int priority,
+                                         Command* command,
+                                         const boost::shared_ptr< New::TypedObserver<OracleCommandExceptionMessage> >& errorReceiver)
+  {
+    std::unique_ptr<Command> protection(command);
+    std::unique_ptr<IEmitter> successEmitter(new NewEmitter<Message>(shared_from_this(), successReceiver));
+    std::unique_ptr<IEmitter> errorEmitter(new NewEmitter<OracleCommandExceptionMessage>(shared_from_this(), errorReceiver));
+
+    ScheduleInternal(priority, new ScheduledCommand(successEmitter.release(), protection.release()));
+  }
+
+
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<GetOrthancImageCommand::SuccessMessage> >& successReceiver,
                                  int priority,
-                                 GetOrthancImageCommand* command /* Takes ownership */)
+                                 GetOrthancImageCommand* command /* Takes ownership */,
+                                 const boost::shared_ptr< New::TypedObserver<OracleCommandExceptionMessage> >& errorReceiver)
   {
     assert(command->GetType() == IOracleCommand::Type_GetOrthancImage);
-
-    std::unique_ptr<IEmitter> emitter(
-      new NewEmitter<GetOrthancImageCommand::SuccessMessage>(shared_from_this(), receiver));
-    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+    ScheduleInternal<GetOrthancImageCommand, GetOrthancImageCommand::SuccessMessage>(successReceiver, priority, command, errorReceiver);
   }
 
 
-  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<GetOrthancWebViewerJpegCommand::SuccessMessage> >& receiver,
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<GetOrthancWebViewerJpegCommand::SuccessMessage> >& successReceiver,
                                  int priority,
-                                 GetOrthancWebViewerJpegCommand* command /* Takes ownership */)
+                                 GetOrthancWebViewerJpegCommand* command /* Takes ownership */,
+                                 const boost::shared_ptr< New::TypedObserver<OracleCommandExceptionMessage> >& errorReceiver)
   {
     assert(command->GetType() == IOracleCommand::Type_GetOrthancWebViewerJpeg);
-
-    std::unique_ptr<IEmitter> emitter(
-      new NewEmitter<GetOrthancWebViewerJpegCommand::SuccessMessage>(shared_from_this(), receiver));
-    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+    ScheduleInternal<GetOrthancWebViewerJpegCommand, GetOrthancWebViewerJpegCommand::SuccessMessage>(successReceiver, priority, command, errorReceiver);
   }
 
 
-  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<HttpCommand::SuccessMessage> >& receiver,
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<HttpCommand::SuccessMessage> >& successReceiver,
                                  int priority,
-                                 HttpCommand* command /* Takes ownership */)
+                                 HttpCommand* command /* Takes ownership */,
+                                 const boost::shared_ptr< New::TypedObserver<OracleCommandExceptionMessage> >& errorReceiver)
   {
     assert(command->GetType() == IOracleCommand::Type_Http);
-
-    std::unique_ptr<IEmitter> emitter(
-      new NewEmitter<HttpCommand::SuccessMessage>(shared_from_this(), receiver));
-    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+    ScheduleInternal<HttpCommand, HttpCommand::SuccessMessage>(successReceiver, priority, command, errorReceiver);
   }
 
 
-  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<OrthancRestApiCommand::SuccessMessage> >& receiver,
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<OrthancRestApiCommand::SuccessMessage> >& successReceiver,
                                  int priority,
-                                 OrthancRestApiCommand* command /* Takes ownership */)
+                                 OrthancRestApiCommand* command /* Takes ownership */,
+                                 const boost::shared_ptr< New::TypedObserver<OracleCommandExceptionMessage> >& errorReceiver)
   {
     assert(command->GetType() == IOracleCommand::Type_OrthancRestApi);
-
-    std::unique_ptr<IEmitter> emitter(
-      new NewEmitter<OrthancRestApiCommand::SuccessMessage>(shared_from_this(), receiver));
-    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+    ScheduleInternal<OrthancRestApiCommand, OrthancRestApiCommand::SuccessMessage>(successReceiver, priority, command, errorReceiver);
   }
 
 
 #if ORTHANC_ENABLE_DCMTK == 1
-  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ParseDicomSuccessMessage> >& receiver,
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ParseDicomSuccessMessage> >& successReceiver,
                                  int priority,
-                                 ParseDicomFromFileCommand* command /* Takes ownership */)
+                                 ParseDicomFromFileCommand* command /* Takes ownership */,
+                                 const boost::shared_ptr< New::TypedObserver<OracleCommandExceptionMessage> >& errorReceiver)
   {
     assert(command->GetType() == IOracleCommand::Type_ParseDicomFromFile);
-
-    std::unique_ptr<IEmitter> emitter(
-      new NewEmitter<ParseDicomSuccessMessage>(shared_from_this(), receiver));
-    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+    ScheduleInternal<ParseDicomFromFileCommand, ParseDicomSuccessMessage>(successReceiver, priority, command, errorReceiver);
   }
 #endif
 
 
 #if ORTHANC_ENABLE_DCMTK == 1
-  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ParseDicomSuccessMessage> >& receiver,
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ParseDicomSuccessMessage> >& successReceiver,
                                  int priority,
-                                 ParseDicomFromWadoCommand* command /* Takes ownership */)
+                                 ParseDicomFromWadoCommand* command /* Takes ownership */,
+                                 const boost::shared_ptr< New::TypedObserver<OracleCommandExceptionMessage> >& errorReceiver)
   {
     assert(command->GetType() == IOracleCommand::Type_ParseDicomFromWado);
-
-    std::unique_ptr<IEmitter> emitter(
-      new NewEmitter<ParseDicomSuccessMessage>(shared_from_this(), receiver));
-    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+    ScheduleInternal<ParseDicomFromWadoCommand, ParseDicomSuccessMessage>(successReceiver, priority, command, errorReceiver);
   }
 #endif
 
 
-  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ReadFileCommand::SuccessMessage> >& receiver,
+  void OracleScheduler::Schedule(const boost::shared_ptr< New::TypedObserver<ReadFileCommand::SuccessMessage> >& successReceiver,
                                  int priority,
-                                 ReadFileCommand* command /* Takes ownership */)
+                                 ReadFileCommand* command /* Takes ownership */,
+                                 const boost::shared_ptr< New::TypedObserver<OracleCommandExceptionMessage> >& errorReceiver)
   {
     assert(command->GetType() == IOracleCommand::Type_ReadFile);
-
-    std::unique_ptr<IEmitter> emitter(
-      new NewEmitter<ReadFileCommand::SuccessMessage>(shared_from_this(), receiver));
-    ScheduleInternal(priority, new ScheduledCommand(emitter.release(), command));
+    ScheduleInternal<ReadFileCommand, ReadFileCommand::SuccessMessage>(successReceiver, priority, command, errorReceiver);
   }
 
 
